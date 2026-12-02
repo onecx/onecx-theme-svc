@@ -43,6 +43,42 @@ paths:
        application/json:
          schema:
            $ref: '#/components/schemas/ProblemDetailResponse'
+ /internal/icons/{refId}/{id}:
+  put:
+   security:
+    - oauth2: [ ocx-th:all, ocx-th:write ]
+   tags:
+    - iconsInternal
+   description: Update an icon by reference id and id, only the provided fields are updated
+   parameters:
+    - name: refId
+      in: path
+      required: true
+      schema:
+       type: string
+    - name: id
+      in: path
+      required: true
+      schema:
+       type: string
+   operationId: updateIcon
+   requestBody:
+    required: true
+    content:
+     application/json:
+      schema:
+       $ref: '#/components/schemas/UpdateIcon'
+   responses:
+    "204":
+     description: Icon updated successfully
+    "400":
+     description: Bad request
+     content:
+      application/json:
+       schema:
+        $ref: '#/components/schemas/ProblemDetailResponse'
+    "404":
+     description: Icon not found
  /internal/iconsets/{refId}:
   get:
     security:
@@ -172,6 +208,17 @@ components:
      type: array
      items:
       type: string
+    locked:
+     type: boolean
+  UpdateIcon:
+   type: object
+   properties:
+    name:
+     type: string
+    prefix:
+     type: string
+    locked:
+     type: boolean
   IconListResponse:
    type: object
    properties:
@@ -182,6 +229,8 @@ components:
   Icon:
    type: object
    properties:
+    id:
+     type: string
     name:
      type: string
     type:
@@ -190,6 +239,13 @@ components:
      type: string
     parent:
      type: string
+    prefix:
+     type: string
+    version:
+     type: string
+    locked:
+     type: boolean
+     default: false
   ProblemDetailResponse:
    type: object
    properties:

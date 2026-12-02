@@ -30,14 +30,16 @@ class IconDAOTest extends AbstractTest {
 
     @Test
     void methodExceptionTests() {
-        methodExceptionTests(() -> dao.findIconsByNamesAndRefId(null, null),
-                IconDAO.ErrorKeys.ERROR_FIND_ICONS_BY_NAMES_AND_REF_ID);
         methodExceptionTests(() -> dao.findByNameAndRefId(null, null),
                 IconDAO.ErrorKeys.FIND_ENTITY_BY_PARENT_NAME_FAILED);
         methodExceptionTests(() -> dao.deleteQueryByRefId(null),
                 IconDAO.ErrorKeys.FAILED_TO_DELETE_BY_REF_ID_QUERY);
-        methodExceptionTests(() -> dao.findIconsByRefIdIconSetIdAndNames(null, null, null),
-                IconDAO.ErrorKeys.ERROR_FIND_ICONS_BY_NAMES_AND_REF_ID_AND_ICONSET_ID);
+        methodExceptionTests(() -> dao.deleteQueryByRefIdAndPrefix(null, null),
+                IconDAO.ErrorKeys.FAILED_TO_DELETE_BY_REF_ID_AND_PREFIX_QUERY);
+        methodExceptionTests(() -> dao.findIconNamesByRefIdAndPrefix(null, null),
+                IconDAO.ErrorKeys.ERROR_FIND_ICON_NAMES_BY_REF_ID_AND_PREFIX);
+        methodExceptionTests(() -> dao.findIconsByRefIdPrefixAndNames(null, null, null, null),
+                IconDAO.ErrorKeys.ERROR_FIND_ICONS_BY_REF_ID_PREFIX_AND_NAMES);
     }
 
     void methodExceptionTests(Executable fn, Enum<?> key) {

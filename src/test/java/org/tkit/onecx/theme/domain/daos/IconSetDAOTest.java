@@ -34,7 +34,7 @@ class IconSetDAOTest extends AbstractTest {
                 IconSetDAO.ErrorKeys.ERROR_FIND_ICONSET_BY_REFID);
         methodExceptionTests(() -> dao.findByPrefixAndRefId(null, null),
                 IconSetDAO.ErrorKeys.ERROR_FIND_ICONSET_BY_REFID_AND_PREFIX);
-        methodExceptionTests(() -> dao.existsByPrefixAndRefId(null, null),
+        methodExceptionTests(() -> dao.findOptionalByPrefixAndRefId(null, null),
                 IconSetDAO.ErrorKeys.ERROR_FIND_ICONSET_BY_REFID_AND_PREFIX);
     }
 

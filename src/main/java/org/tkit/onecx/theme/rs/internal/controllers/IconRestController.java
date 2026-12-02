@@ -21,6 +21,7 @@ import org.tkit.quarkus.log.cdi.LogService;
 import gen.org.tkit.onecx.theme.rs.icon.internal.IconsInternalApi;
 import gen.org.tkit.onecx.theme.rs.icon.internal.model.IconCriteriaDTO;
 import gen.org.tkit.onecx.theme.rs.icon.internal.model.IconListResponseDTO;
+import gen.org.tkit.onecx.theme.rs.icon.internal.model.UpdateIconDTO;
 import gen.org.tkit.onecx.theme.rs.internal.model.ProblemDetailResponseDTO;
 import lombok.extern.slf4j.Slf4j;
 
@@ -69,17 +70,26 @@ public class IconRestController implements IconsInternalApi {
 
     @Override
     public Response findIconsByCriteria(String refId, IconCriteriaDTO iconCriteriaDTO) {
-        String iconSetId = null;
-        if (iconCriteriaDTO.getPrefix() != null) {
-            iconSetId = iconSetDAO.findByPrefixAndRefId(iconCriteriaDTO.getPrefix(), refId).getId();
-        }
-        var icons = iconDAO.findIconsByRefIdIconSetIdAndNames(refId, iconSetId, new HashSet<>(iconCriteriaDTO.getNames()))
+        var icons = iconDAO
+                .findIconsByRefIdPrefixAndNames(refId, iconCriteriaDTO.getPrefix(), new HashSet<>(iconCriteriaDTO.getNames()),
+                        iconCriteriaDTO.getLocked())
                 .toList();
         icons = iconService.resolveAliases(icons);
 
         IconListResponseDTO res = new IconListResponseDTO();
         res.setIcons(iconMapper.mapList(icons));
         return Response.ok(res).build();
+    }
+
+    @Override
+    public Response updateIcon(String refId, String id, UpdateIconDTO updateIconDTO) {
+        var icon = iconDAO.findById(id);
+        if (icon == null || !refId.equals(icon.getRefId())) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+        iconMapper.update(updateIconDTO, icon);
+        iconDAO.update(icon);
+        return Response.noContent().build();
     }
 
     @ServerExceptionMapper

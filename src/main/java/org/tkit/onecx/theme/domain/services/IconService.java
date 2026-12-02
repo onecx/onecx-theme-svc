@@ -12,7 +12,6 @@ import org.tkit.onecx.theme.domain.daos.IconDAO;
 import org.tkit.onecx.theme.domain.daos.IconSetDAO;
 import org.tkit.onecx.theme.domain.models.Icon;
 import org.tkit.onecx.theme.domain.models.IconSet;
-import org.tkit.quarkus.jpa.exceptions.ConstraintException;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -28,48 +27,72 @@ public class IconService {
     @Inject
     IconSetDAO iconSetDAO;
 
+    /**
+     * Creates or refreshes the iconset with the prefix of the uploaded data and creates the icons which do not exist yet
+     * for that prefix. Existing icons (e.g. locked ones) are not changed.
+     */
+    @Transactional(Transactional.TxType.REQUIRED)
     public void createIcons(byte[] iconSetData, String refId) throws IOException {
 
         ObjectMapper mapper = new ObjectMapper();
         var jsonData = mapper.readTree(iconSetData);
         String prefix = jsonData.get("prefix").asText();
-        if (iconSetDAO.existsByPrefixAndRefId(prefix, refId)) {
-            throw new ConstraintException("Iconset with prefix '" + prefix + "' already exists",
-                    ErrorKeys.ICONSET_ALREADY_EXISTS, null);
-        }
         var aliases = jsonData.get("aliases");
         var icons = jsonData.get("icons");
         var info = jsonData.path("info");
-        var iconListToCreate = new ArrayList<Icon>();
 
-        var iconSet = new IconSet();
+        var iconSet = iconSetDAO.findOptionalByPrefixAndRefId(prefix, refId);
+        var isNew = iconSet == null;
+        if (isNew) {
+            iconSet = new IconSet();
+            iconSet.setPrefix(prefix);
+            iconSet.setRefId(refId);
+        }
         iconSet.setName(info.path("name").asText());
-        iconSet.setPrefix(prefix);
         iconSet.setVersion(info.path("version").asText());
-        iconSet.setRefId(refId);
         iconSet.setIconCount(info.path("total").asInt(icons.size()));
 
+        var existingNames = iconDAO.findIconNamesByRefIdAndPrefix(refId, prefix);
+        var version = iconSet.getVersion();
+        var iconListToCreate = new ArrayList<Icon>();
+
         icons.forEachEntry((iconName, jsonNode) -> {
-            Icon iconToCreate = new Icon();
-            iconToCreate.setName(prefix + ":" + iconName);
-            iconToCreate.setType("SVG");
-            iconToCreate.setRefId(refId);
-            iconToCreate.setBody(jsonNode.get("body").asText());
-            iconListToCreate.add(iconToCreate);
+            var name = prefix + ":" + iconName;
+            if (!existingNames.contains(name)) {
+                Icon iconToCreate = newIcon(name, refId, prefix, version);
+                iconToCreate.setBody(jsonNode.get("body").asText());
+                iconListToCreate.add(iconToCreate);
+            }
         });
         if (aliases != null) {
             aliases.forEachEntry((alias, jsonNode) -> {
-                Icon iconToCreate = new Icon();
-                iconToCreate.setName(prefix + ":" + alias);
-                iconToCreate.setType("SVG");
-                iconToCreate.setRefId(refId);
-                iconToCreate.setParent(prefix + ":" + jsonNode.get("parent").asText());
-                iconListToCreate.add(iconToCreate);
+                var name = prefix + ":" + alias;
+                if (!existingNames.contains(name)) {
+                    Icon iconToCreate = newIcon(name, refId, prefix, version);
+                    iconToCreate.setParent(prefix + ":" + jsonNode.get("parent").asText());
+                    iconListToCreate.add(iconToCreate);
+                }
             });
         }
 
-        iconSet.setIcons(iconListToCreate);
-        iconSetDAO.create(iconSet);
+        if (isNew) {
+            iconSetDAO.create(iconSet);
+        } else {
+            iconSetDAO.update(iconSet);
+        }
+        iconDAO.create(iconListToCreate);
+        log.info("Iconset '{}' of '{}' {}, {} icon(s) created", prefix, refId, isNew ? "created" : "refreshed",
+                iconListToCreate.size());
+    }
+
+    private static Icon newIcon(String name, String refId, String prefix, String version) {
+        Icon icon = new Icon();
+        icon.setName(name);
+        icon.setType("SVG");
+        icon.setRefId(refId);
+        icon.setPrefix(prefix);
+        icon.setVersion(version);
+        return icon;
     }
 
     public List<Icon> resolveAliases(List<Icon> icons) {
@@ -106,10 +129,9 @@ public class IconService {
     @Transactional(Transactional.TxType.REQUIRED)
     public void deleteIconSetByRefIdAndPrefix(String refId, String prefix) {
         var iconSet = iconSetDAO.findByPrefixAndRefId(prefix, refId);
+        // the icons only weakly reference the iconset by prefix, so they are not removed by the database, locked icons are kept
+        iconDAO.deleteQueryByRefIdAndPrefix(refId, prefix);
         iconSetDAO.delete(iconSet);
     }
 
-    public enum ErrorKeys {
-        ICONSET_ALREADY_EXISTS
-    }
 }

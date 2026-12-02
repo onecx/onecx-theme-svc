@@ -54,11 +54,15 @@ components:
    required:
     - names
    properties:
+    prefix:
+     type: string
     names:
      minItems: 1
      type: array
      items:
       type: string
+    locked:
+     type: boolean
   IconListResponse:
    type: object
    properties:
@@ -77,6 +81,13 @@ components:
      type: string
     parent:
      type: string
+    prefix:
+     type: string
+    version:
+     type: string
+    locked:
+     type: boolean
+     default: false
   ProblemDetailResponse:
    type: object
    properties:

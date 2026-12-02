@@ -12,8 +12,8 @@ import lombok.Setter;
 @Getter
 @Setter
 @Table(name = "ICON", uniqueConstraints = {
-        @UniqueConstraint(name = "ICON_NAME", columnNames = { "NAME", "REF_ID", "TENANT_ID" })
-}, indexes = { @Index(columnList = "REF_ID", name = "ICON_REF_ID_IDX") })
+        @UniqueConstraint(name = "UC_ICON_NAME_PREFIX", columnNames = { "NAME", "PREFIX", "REF_ID", "TENANT_ID" })
+}, indexes = { @Index(columnList = "PREFIX", name = "IDX_ICON_PREFIX") })
 @SuppressWarnings("squid:S2160")
 public class Icon extends TraceableEntity {
 
@@ -36,6 +36,14 @@ public class Icon extends TraceableEntity {
     @Column(name = "PARENT")
     private String parent;
 
-    @Column(name = "ICON_SET_ID")
-    private String iconSetId;
+    // weak reference to the iconset: prefix of the iconset, independent of its existence
+    @Column(name = "PREFIX")
+    private String prefix;
+
+    // version of the iconset on creation
+    @Column(name = "VERSION")
+    private String version;
+
+    @Column(name = "LOCKED")
+    private boolean locked;
 }
