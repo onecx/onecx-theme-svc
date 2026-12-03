@@ -43,7 +43,7 @@ class IconRestControllerV1Test extends AbstractTest {
                 .extract().as(IconListResponseDTOV1.class);
 
         assertThat(output).isNotNull();
-        assertThat(3).isEqualTo(output.getIcons().size());
+        assertThat(output.getIcons().size()).isEqualTo(3);
     }
 
     @Test

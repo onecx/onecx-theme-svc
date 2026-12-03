@@ -71,7 +71,7 @@ class IconRestControllerTest extends AbstractTest {
                 .extract().as(IconListResponseDTO.class);
 
         assertThat(output).isNotNull();
-        assertThat(3).isEqualTo(output.getIcons().size());
+        assertThat(output.getIcons().size()).isEqualTo(3);
         // prefix, version and locked are taken over from the iconset
         assertThat(output.getIcons()).allSatisfy(icon -> {
             assertThat(icon.getPrefix()).isEqualTo("mdi");
@@ -129,7 +129,7 @@ class IconRestControllerTest extends AbstractTest {
                 .extract().as(IconListResponseDTO.class);
 
         assertThat(output).isNotNull();
-        assertThat(5).isEqualTo(output.getIcons().size());
+        assertThat(output.getIcons().size()).isEqualTo(5);
 
         iconCriteria.setNames(List.of());
         var outputEmptyList = given()
@@ -145,7 +145,7 @@ class IconRestControllerTest extends AbstractTest {
                 .extract().as(IconListResponseDTO.class);
 
         assertThat(outputEmptyList).isNotNull();
-        assertThat(5).isEqualTo(outputEmptyList.getIcons().size());
+        assertThat(outputEmptyList.getIcons().size()).isEqualTo(5);
     }
 
     @Test
