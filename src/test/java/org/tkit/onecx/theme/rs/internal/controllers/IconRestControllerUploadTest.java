@@ -24,6 +24,7 @@ import gen.org.tkit.onecx.theme.rs.icon.internal.model.IconDTO;
 import gen.org.tkit.onecx.theme.rs.icon.internal.model.IconListResponseDTO;
 import gen.org.tkit.onecx.theme.rs.icon.internal.model.IconSetDTO;
 import gen.org.tkit.onecx.theme.rs.icon.internal.model.UpdateIconDTO;
+import gen.org.tkit.onecx.theme.rs.internal.model.ProblemDetailResponseDTO;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusTest;
 
@@ -160,6 +161,37 @@ class IconRestControllerUploadTest extends AbstractTest {
         var icons = icons(refId);
         assertThat(icons).hasSize(5);
         assertThat(find(icons, "mdi:abacus").getLocked()).isTrue();
+    }
+
+    @Test
+    void uploadIconSetWithoutPrefix_Test() {
+        var refId = "uploadNoPrefixTheme";
+        var iconSet = "{\"info\":{\"name\":\"No Prefix\",\"version\":\"1\"},\"icons\":{\"home\":{\"body\":\"<g/>\"}}}";
+
+        var problem = given()
+                .auth().oauth2(getKeycloakClientToken("testClient"))
+                .pathParam("refId", refId)
+                .when()
+                .body(iconSet)
+                .contentType(APPLICATION_JSON)
+                .post("/iconsets/{refId}")
+                .then()
+                .statusCode(BAD_REQUEST.getStatusCode())
+                .contentType(APPLICATION_JSON)
+                .extract().as(ProblemDetailResponseDTO.class);
+        assertThat(problem.getErrorCode()).isEqualTo("ICONSET_MISSING_PREFIX");
+        // nothing was created
+        assertThat(iconSets(refId)).isEmpty();
+        // a prefix which is not a string is rejected as well
+        given()
+                .auth().oauth2(getKeycloakClientToken("testClient"))
+                .pathParam("refId", refId)
+                .when()
+                .body("{\"prefix\":123,\"icons\":{\"home\":{\"body\":\"<g/>\"}}}")
+                .contentType(APPLICATION_JSON)
+                .post("/iconsets/{refId}")
+                .then()
+                .statusCode(BAD_REQUEST.getStatusCode());
     }
 
     private void upload(String refId, byte[] body) {

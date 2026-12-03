@@ -71,7 +71,7 @@ class IconServiceUpdateIconCountTest extends AbstractTest {
 
         var captor = ArgumentCaptor.forClass(IconSet.class);
         verify(iconSetDAO).update(captor.capture());
-        assertThat(captor.getValue().getIconCount()).isEqualTo(3);
+        assertThat(captor.getValue().getIconCount()).hasSize(3);
         verify(iconDAO).countByRefIdAndPrefix("testRef", "mdi");
     }
 

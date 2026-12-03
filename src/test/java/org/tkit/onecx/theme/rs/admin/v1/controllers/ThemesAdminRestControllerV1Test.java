@@ -181,7 +181,7 @@ class ThemesAdminRestControllerV1Test extends AbstractTest {
                 .as(ThemePageResultDTOAdminV1.class);
 
         assertThat(data).isNotNull();
-        assertThat(data.getTotalElements()).isEqualTo(3);
+        assertThat(data.getTotalElements()).hasSize(3);
         assertThat(data.getStream()).isNotNull().hasSize(3);
 
         criteria.setName(" ");
@@ -197,7 +197,7 @@ class ThemesAdminRestControllerV1Test extends AbstractTest {
                 .as(ThemePageResultDTOAdminV1.class);
 
         assertThat(data).isNotNull();
-        assertThat(data.getTotalElements()).isEqualTo(3);
+        assertThat(data.getTotalElements()).hasSize(3);
         assertThat(data.getStream()).isNotNull().hasSize(3);
 
         criteria.setName("cg");

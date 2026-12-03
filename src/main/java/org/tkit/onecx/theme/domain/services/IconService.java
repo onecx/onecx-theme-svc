@@ -14,6 +14,7 @@ import org.tkit.onecx.theme.domain.daos.IconDAO;
 import org.tkit.onecx.theme.domain.daos.IconSetDAO;
 import org.tkit.onecx.theme.domain.models.Icon;
 import org.tkit.onecx.theme.domain.models.IconSet;
+import org.tkit.quarkus.jpa.exceptions.ConstraintException;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -39,7 +40,12 @@ public class IconService {
 
         ObjectMapper mapper = new ObjectMapper();
         var jsonData = mapper.readTree(iconSetData);
-        String prefix = jsonData.get("prefix").asText();
+        var prefixNode = jsonData.get("prefix");
+        if (prefixNode == null || !prefixNode.isTextual()) {
+            throw new ConstraintException("The uploaded iconset data contains no prefix",
+                    ErrorKeys.ICONSET_MISSING_PREFIX, null);
+        }
+        String prefix = prefixNode.asText();
         var aliases = jsonData.get("aliases");
         var icons = jsonData.get("icons");
         var info = jsonData.path("info");
@@ -200,7 +206,8 @@ public class IconService {
     }
 
     public enum ErrorKeys {
-        ICONSET_CONTAINS_LOCKED_ICONS
+        ICONSET_CONTAINS_LOCKED_ICONS,
+        ICONSET_MISSING_PREFIX
     }
 
 }
