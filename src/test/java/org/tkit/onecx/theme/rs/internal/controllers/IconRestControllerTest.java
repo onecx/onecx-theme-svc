@@ -129,7 +129,7 @@ class IconRestControllerTest extends AbstractTest {
                 .extract().as(IconListResponseDTO.class);
 
         assertThat(output).isNotNull();
-        assertThat(output.getIcons().size()).hasSize(5);
+        assertThat(output.getIcons()).hasSize(5);
 
         iconCriteria.setNames(List.of());
         var outputEmptyList = given()
