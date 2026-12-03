@@ -46,4 +46,10 @@ public class Icon extends TraceableEntity {
 
     @Column(name = "LOCKED", nullable = false, columnDefinition = "boolean default false")
     private boolean locked;
+
+    @Column(name = "WIDTH")
+    private Double width;
+
+    @Column(name = "HEIGHT")
+    private Double height;
 }

@@ -96,6 +96,24 @@ class IconRestControllerV1Test extends AbstractTest {
     }
 
     @Test
+    void retrieveIcons_size_Test() {
+
+        var iconCriteria = new IconCriteriaDTOV1();
+        iconCriteria.getNames().add("prime:icon1");
+        iconCriteria.getNames().add("prime:icon2");
+
+        var icons = search(iconCriteria).getIcons();
+
+        var icon1 = icons.stream().filter(i -> "prime:icon1".equals(i.getName())).findFirst().orElseThrow();
+        assertThat(icon1.getWidth()).isEqualByComparingTo("16");
+        assertThat(icon1.getHeight()).isEqualByComparingTo("24");
+        // no size available
+        var icon2 = icons.stream().filter(i -> "prime:icon2".equals(i.getName())).findFirst().orElseThrow();
+        assertThat(icon2.getWidth()).isNull();
+        assertThat(icon2.getHeight()).isNull();
+    }
+
+    @Test
     void retrieveIcons_byLocked_Test() {
 
         var unlocked = new IconCriteriaDTOV1();

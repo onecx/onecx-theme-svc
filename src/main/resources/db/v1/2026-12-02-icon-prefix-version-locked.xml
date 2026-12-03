@@ -33,4 +33,16 @@
             <column name="prefix"/>
         </createIndex>
     </changeSet>
+    <changeSet author="dev" id="1795000000000-4">
+        <addColumn tableName="icon_set">
+            <column name="width" type="DOUBLE PRECISION" />
+            <column name="height" type="DOUBLE PRECISION" />
+        </addColumn>
+    </changeSet>
+    <changeSet author="dev" id="1795000000000-5">
+        <addColumn tableName="icon">
+            <column name="width" type="DOUBLE PRECISION"/>
+            <column name="height" type="DOUBLE PRECISION"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

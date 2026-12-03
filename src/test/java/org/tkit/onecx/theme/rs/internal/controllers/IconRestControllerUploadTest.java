@@ -43,8 +43,43 @@ class IconRestControllerUploadTest extends AbstractTest {
 
     // same prefix as the file, other info and one additional icon, ab-testing exists already
     private static final String CHANGED = """
-            {"prefix":"mdi","info":{"name":"Changed","version":"9.9.9","total":4},
+            {"prefix":"mdi","width":448,"height":512,"info":{"name":"Changed","version":"9.9.9","total":4},
              "icons":{"home":{"body":"<g/>"},"ab-testing":{"body":"<changed/>"}}}""";
+
+    // the iconset has a size, one icon and one alias have an own one
+    private static final String WITH_SIZE = """
+            {"prefix":"dim","width":24,"height":24,"info":{"name":"Dim","version":"1"},
+             "icons":{"a":{"body":"<g/>"},"b":{"body":"<g/>","width":16}},
+             "aliases":{"c":{"parent":"b","height":10}}}""";
+
+    @Test
+    void uploadTakesSizeFromIconOrIconSet_Test() {
+        var refId = "uploadSizeTheme";
+        upload(refId, WITH_SIZE.getBytes(StandardCharsets.UTF_8));
+
+        var icons = icons(refId);
+        assertThat(icons).hasSize(3);
+        var a = find(icons, "dim:a");
+        assertThat(a.getWidth()).isEqualByComparingTo("24");
+        assertThat(a.getHeight()).isEqualByComparingTo("24");
+        var b = find(icons, "dim:b");
+        assertThat(b.getWidth()).isEqualByComparingTo("16");
+        assertThat(b.getHeight()).isEqualByComparingTo("24");
+        var c = find(icons, "dim:c");
+        assertThat(c.getWidth()).isEqualByComparingTo("24");
+        assertThat(c.getHeight()).isEqualByComparingTo("10");
+    }
+
+    @Test
+    void uploadWithoutSize_Test() {
+        var refId = "uploadNoSizeTheme";
+        upload(refId, file());
+
+        assertThat(icons(refId)).allSatisfy(icon -> {
+            assertThat(icon.getWidth()).isNull();
+            assertThat(icon.getHeight()).isNull();
+        });
+    }
 
     @Test
     void uploadSameIconSetTwice_Test() {
@@ -53,6 +88,11 @@ class IconRestControllerUploadTest extends AbstractTest {
         upload(refId, file());
 
         assertThat(iconSets(refId)).hasSize(1);
+        // the count is the number of icons (3 icons + 2 aliases), not the total of the uploaded data
+        assertThat(iconSets(refId).get(0).getIconCount()).isEqualTo(5);
+        // the file contains no width and height
+        assertThat(iconSets(refId).get(0).getWidth()).isNull();
+        assertThat(iconSets(refId).get(0).getHeight()).isNull();
         assertThat(icons(refId)).hasSize(5);
     }
 
@@ -66,7 +106,11 @@ class IconRestControllerUploadTest extends AbstractTest {
         assertThat(iconSets).hasSize(1);
         assertThat(iconSets.get(0).getName()).isEqualTo("Changed");
         assertThat(iconSets.get(0).getVersion()).isEqualTo("9.9.9");
-        assertThat(iconSets.get(0).getIconCount()).isEqualTo(4);
+        // width and height are taken from the top level of the uploaded data
+        assertThat(iconSets.get(0).getWidth()).isEqualByComparingTo("448");
+        assertThat(iconSets.get(0).getHeight()).isEqualByComparingTo("512");
+        // 5 existing icons + home
+        assertThat(iconSets.get(0).getIconCount()).isEqualTo(6);
 
         var icons = icons(refId);
         // 5 existing icons + home
@@ -102,14 +146,17 @@ class IconRestControllerUploadTest extends AbstractTest {
                 .when()
                 .delete("/iconsets/{refId}/{prefix}")
                 .then()
-                .statusCode(NO_CONTENT.getStatusCode());
-        assertThat(iconSets(refId)).isEmpty();
+                .statusCode(OK.getStatusCode());
+        // the locked icon is kept, so is the iconset with the number of the remaining icons
+        assertThat(iconSets(refId)).hasSize(1);
+        assertThat(iconSets(refId).get(0).getIconCount()).isEqualTo(1);
         assertThat(icons(refId)).hasSize(1);
 
-        // the locked icon exists already: the iconset and the other icons are created
+        // the locked icon exists already: the iconset is refreshed and the other icons are created
         upload(refId, file());
 
         assertThat(iconSets(refId)).hasSize(1);
+        assertThat(iconSets(refId).get(0).getIconCount()).isEqualTo(5);
         var icons = icons(refId);
         assertThat(icons).hasSize(5);
         assertThat(find(icons, "mdi:abacus").getLocked()).isTrue();

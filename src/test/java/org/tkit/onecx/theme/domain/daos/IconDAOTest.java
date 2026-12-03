@@ -36,6 +36,8 @@ class IconDAOTest extends AbstractTest {
                 IconDAO.ErrorKeys.FAILED_TO_DELETE_BY_REF_ID_QUERY);
         methodExceptionTests(() -> dao.deleteQueryByRefIdAndPrefix(null, null),
                 IconDAO.ErrorKeys.FAILED_TO_DELETE_BY_REF_ID_AND_PREFIX_QUERY);
+        methodExceptionTests(() -> dao.countByRefIdAndPrefix(null, null),
+                IconDAO.ErrorKeys.ERROR_COUNT_ICONS_BY_REF_ID_AND_PREFIX);
         methodExceptionTests(() -> dao.findIconNamesByRefIdAndPrefix(null, null),
                 IconDAO.ErrorKeys.ERROR_FIND_ICON_NAMES_BY_REF_ID_AND_PREFIX);
         methodExceptionTests(() -> dao.findIconsByRefIdPrefixAndNames(null, null, null, null),

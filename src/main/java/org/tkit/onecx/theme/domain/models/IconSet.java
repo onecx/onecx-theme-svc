@@ -33,6 +33,12 @@ public class IconSet extends TraceableEntity {
     @Column(name = "VERSION")
     private String version;
 
+    @Column(name = "WIDTH")
+    private Double width;
+
+    @Column(name = "HEIGHT")
+    private Double height;
+
     @Column(name = "ICON_COUNT")
     private Integer iconCount;
 }

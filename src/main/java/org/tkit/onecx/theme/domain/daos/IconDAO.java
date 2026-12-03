@@ -91,6 +91,20 @@ public class IconDAO extends AbstractDAO<Icon> {
         }
     }
 
+    @Transactional(Transactional.TxType.SUPPORTS)
+    public int countByRefIdAndPrefix(String refId, String prefix) {
+        try {
+            var cb = this.getEntityManager().getCriteriaBuilder();
+            var cq = cb.createQuery(Long.class);
+            var root = cq.from(Icon.class);
+            cq.select(cb.count(root))
+                    .where(cb.and(cb.equal(root.get(Icon_.REF_ID), refId), cb.equal(root.get(Icon_.PREFIX), prefix)));
+            return this.getEntityManager().createQuery(cq).getSingleResult().intValue();
+        } catch (Exception ex) {
+            throw new DAOException(IconDAO.ErrorKeys.ERROR_COUNT_ICONS_BY_REF_ID_AND_PREFIX, ex);
+        }
+    }
+
     @Transactional(value = Transactional.TxType.REQUIRED, rollbackOn = DAOException.class)
     public void deleteQueryByRefIdAndPrefix(String refId, String prefix) throws DAOException {
         try {
@@ -113,6 +127,7 @@ public class IconDAO extends AbstractDAO<Icon> {
         FAILED_TO_DELETE_BY_REF_ID_QUERY,
         FAILED_TO_DELETE_BY_REF_ID_AND_PREFIX_QUERY,
         ERROR_FIND_ICONS_BY_REF_ID_PREFIX_AND_NAMES,
-        ERROR_FIND_ICON_NAMES_BY_REF_ID_AND_PREFIX
+        ERROR_FIND_ICON_NAMES_BY_REF_ID_AND_PREFIX,
+        ERROR_COUNT_ICONS_BY_REF_ID_AND_PREFIX
     }
 }

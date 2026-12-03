@@ -5,6 +5,7 @@ import java.util.HashSet;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.persistence.OptimisticLockException;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.ws.rs.core.Response;
 
@@ -19,6 +20,7 @@ import org.tkit.quarkus.jpa.exceptions.ConstraintException;
 import org.tkit.quarkus.log.cdi.LogService;
 
 import gen.org.tkit.onecx.theme.rs.icon.internal.IconsInternalApi;
+import gen.org.tkit.onecx.theme.rs.icon.internal.model.DeleteIconSetResponseDTO;
 import gen.org.tkit.onecx.theme.rs.icon.internal.model.IconCriteriaDTO;
 import gen.org.tkit.onecx.theme.rs.icon.internal.model.IconListResponseDTO;
 import gen.org.tkit.onecx.theme.rs.icon.internal.model.UpdateIconDTO;
@@ -58,8 +60,15 @@ public class IconRestController implements IconsInternalApi {
 
     @Override
     public Response deleteIconSetByRefIdAndPrefix(String refId, String prefix) {
-        iconService.deleteIconSetByRefIdAndPrefix(refId, prefix);
-        return Response.status(Response.Status.NO_CONTENT).build();
+        var remaining = iconService.deleteIconSetByRefIdAndPrefix(refId, prefix);
+        if (remaining.isEmpty()) {
+            return Response.status(Response.Status.NO_CONTENT).build();
+        }
+        var response = new DeleteIconSetResponseDTO();
+        response.setDeleted(false);
+        response.setErrorCode(IconService.ErrorKeys.ICONSET_CONTAINS_LOCKED_ICONS.name());
+        response.setResource(iconMapper.map(remaining.get()));
+        return Response.ok(response).build();
     }
 
     @Override
@@ -87,14 +96,30 @@ public class IconRestController implements IconsInternalApi {
         if (icon == null || !refId.equals(icon.getRefId())) {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
+        var previousPrefix = icon.getPrefix();
         iconMapper.update(updateIconDTO, icon);
-        iconDAO.update(icon);
+        iconService.updateIcon(icon, previousPrefix);
+        return Response.noContent().build();
+    }
+
+    @Override
+    public Response deleteIcon(String refId, String id) {
+        var icon = iconDAO.findById(id);
+        if (icon == null || !refId.equals(icon.getRefId())) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+        iconService.deleteIcon(icon);
         return Response.noContent().build();
     }
 
     @ServerExceptionMapper
     public RestResponse<ProblemDetailResponseDTO> exception(ConstraintException ex) {
         return exceptionMapper.exception(ex);
+    }
+
+    @ServerExceptionMapper
+    public RestResponse<ProblemDetailResponseDTO> optimisticLockException(OptimisticLockException ex) {
+        return exceptionMapper.optimisticLock(ex);
     }
 
     @ServerExceptionMapper

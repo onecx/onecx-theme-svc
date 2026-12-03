@@ -88,6 +88,10 @@ components:
     locked:
      type: boolean
      default: false
+    width:
+     type: number
+    height:
+     type: number
   ProblemDetailResponse:
    type: object
    properties:

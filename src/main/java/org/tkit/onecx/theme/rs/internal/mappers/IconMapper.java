@@ -31,9 +31,13 @@ public interface IconMapper {
     IconSetDTO map(IconSet iconSet);
 
     @BeanMapping(ignoreByDefault = true, nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "modificationCount")
     @Mapping(target = "name")
+    @Mapping(target = "type")
     @Mapping(target = "prefix")
+    @Mapping(target = "version")
     @Mapping(target = "locked")
+    @Mapping(target = "parent")
     void update(UpdateIconDTO updateIconDTO, @MappingTarget Icon icon);
 
 }
