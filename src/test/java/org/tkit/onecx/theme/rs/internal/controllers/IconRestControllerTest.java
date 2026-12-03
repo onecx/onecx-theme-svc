@@ -129,7 +129,7 @@ class IconRestControllerTest extends AbstractTest {
                 .extract().as(IconListResponseDTO.class);
 
         assertThat(output).isNotNull();
-        assertThat(output.getIcons().size()).isEqualTo(5);
+        assertThat(output.getIcons().size()).hasSize(5);
 
         iconCriteria.setNames(List.of());
         var outputEmptyList = given()
@@ -145,7 +145,7 @@ class IconRestControllerTest extends AbstractTest {
                 .extract().as(IconListResponseDTO.class);
 
         assertThat(outputEmptyList).isNotNull();
-        assertThat(outputEmptyList.getIcons().size()).isEqualTo(5);
+        assertThat(outputEmptyList.getIcons()).hasSize(5);
     }
 
     @Test
@@ -177,7 +177,7 @@ class IconRestControllerTest extends AbstractTest {
                 .extract().as(GetIconSetsResponseDTO.class);
 
         assertThat(res).isNotNull();
-        assertThat(1).isEqualTo(res.getIconSets().size());
+        assertThat(res.getIconSets()).hasSize(1);
 
         given()
                 .auth().oauth2(getKeycloakClientToken("testClient"))
@@ -199,6 +199,6 @@ class IconRestControllerTest extends AbstractTest {
                 .contentType(APPLICATION_JSON)
                 .extract().as(GetIconSetsResponseDTO.class);
 
-        assertThat(deleteRes.getIconSets().isEmpty());
+        assertThat(deleteRes.getIconSets()).isEmpty();
     }
 }
