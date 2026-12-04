@@ -41,9 +41,9 @@
     <!-- INDEX -->
     <changeSet author="dev" id="1795000000000-4.1">
       <preConditions onFail="MARK_RAN">
-        <indexExists tableName="ICON" indexName="IDX_ICON_PREFIX"/>
+        <indexExists tableName="ICON" indexName="icon_ref_id_idx"/>
       </preConditions>
-        <dropIndex tableName="icon" indexName="IDX_ICON_PREFIX"/>
+        <dropIndex tableName="icon" indexName="icon_ref_id_idx"/>
     </changeSet>
 
     <changeSet author="dev" id="1795000000000-4.2">
