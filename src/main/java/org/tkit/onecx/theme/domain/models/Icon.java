@@ -13,7 +13,7 @@ import lombok.Setter;
 @Setter
 @Table(name = "ICON", uniqueConstraints = {
         @UniqueConstraint(name = "UC_ICON_NAME_PREFIX", columnNames = { "NAME", "PREFIX", "REF_ID", "TENANT_ID" })
-}, indexes = { @Index(columnList = "PREFIX", name = "IDX_ICON_PREFIX") })
+}, indexes = { @Index(columnList = "PREFIX, REF_ID, TENANT_ID", name = "IDX_ICON_PREFIX") })
 @SuppressWarnings("squid:S2160")
 public class Icon extends TraceableEntity {
 

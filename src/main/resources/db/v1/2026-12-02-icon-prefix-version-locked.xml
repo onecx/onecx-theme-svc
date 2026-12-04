@@ -24,15 +24,37 @@
         <dropForeignKeyConstraint baseTableName="icon" constraintName="fk78dsoisg98a89g043shiknfwo"/>
         <dropColumn tableName="icon" columnName="icon_set_id"/>
     </changeSet>
-    <changeSet author="dev" id="1795000000000-3">
-        <dropUniqueConstraint tableName="icon" constraintName="icon_name"/>
-        <addUniqueConstraint tableName="icon" constraintName="uc_icon_name_prefix"
-                             columnNames="name, prefix, ref_id, tenant_id"/>
-        <dropIndex tableName="icon" indexName="icon_ref_id_idx"/>
-        <createIndex tableName="icon" indexName="idx_icon_prefix" using="btree">
-            <column name="prefix"/>
-        </createIndex>
+
+    <!-- UNIQUE CONSTRAINT -->
+    <changeSet author="dev" id="1795000000000-3.1">
+      <preConditions onFail="MARK_RAN">
+        <uniqueConstraintExists  tableName="ICON" constraintName="ICON_NAME"/>
+      </preConditions>    
+      <dropUniqueConstraint tableName="icon" constraintName="icon_name"/>
     </changeSet>
+
+    <changeSet author="dev" id="1795000000000-3.2">
+      <addUniqueConstraint tableName="icon" constraintName="uc_icon_name_prefix"
+                           columnNames="name, prefix, ref_id, tenant_id"/>
+    </changeSet>
+
+    <!-- INDEX -->
+    <changeSet author="dev" id="1795000000000-4.1">
+      <preConditions onFail="MARK_RAN">
+        <indexExists tableName="ICON" indexName="IDX_ICON_PREFIX"/>
+      </preConditions>
+        <dropIndex tableName="icon" indexName="IDX_ICON_PREFIX"/>
+    </changeSet>
+
+    <changeSet author="dev" id="1795000000000-4.2">
+      <createIndex tableName="icon" indexName="idx_icon_prefix" using="btree">
+        <column name="prefix"/>
+        <column name="ref_id"/>
+        <column name="tenant_id"/>
+      </createIndex>
+    </changeSet>
+
+    <!-- TABLE COLUMNS -->
     <changeSet author="dev" id="1795000000000-4">
         <addColumn tableName="icon_set">
             <column name="width" type="DOUBLE PRECISION" />
