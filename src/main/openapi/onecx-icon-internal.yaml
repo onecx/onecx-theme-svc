@@ -43,6 +43,71 @@ paths:
        application/json:
          schema:
            $ref: '#/components/schemas/ProblemDetailResponse'
+ /internal/icons/{refId}/{id}:
+  put:
+   security:
+    - oauth2: [ ocx-th:all, ocx-th:write ]
+   tags:
+    - iconsInternal
+   description: Update an icon by reference id and id, only the provided fields are updated
+   parameters:
+    - name: refId
+      in: path
+      required: true
+      schema:
+       type: string
+    - name: id
+      in: path
+      required: true
+      schema:
+       type: string
+   operationId: updateIcon
+   requestBody:
+    required: true
+    content:
+     application/json:
+      schema:
+       $ref: '#/components/schemas/UpdateIcon'
+   responses:
+    "204":
+     description: Icon updated successfully
+    "400":
+     description: Bad request
+     content:
+      application/json:
+       schema:
+        $ref: '#/components/schemas/ProblemDetailResponse'
+    "404":
+     description: Icon not found
+  delete:
+   security:
+    - oauth2: [ ocx-th:all, ocx-th:delete ]
+   tags:
+    - iconsInternal
+   description: Delete an icon by reference id and id
+   parameters:
+    - name: refId
+      in: path
+      required: true
+      schema:
+       type: string
+    - name: id
+      in: path
+      required: true
+      schema:
+       type: string
+   operationId: deleteIcon
+   responses:
+    "204":
+     description: Icon deleted successfully
+    "400":
+     description: Bad request
+     content:
+      application/json:
+       schema:
+        $ref: '#/components/schemas/ProblemDetailResponse'
+    "404":
+     description: Icon not found
  /internal/iconsets/{refId}:
   get:
     security:
@@ -119,6 +184,12 @@ paths:
            type: string
      operationId: deleteIconSetByRefIdAndPrefix
      responses:
+       "200":
+         description: Iconset not deleted, because it contains locked icons
+         content:
+           application/json:
+             schema:
+               $ref: '#/components/schemas/DeleteIconSetResponse'
        "204":
          description: Iconset deleted successfully
        "400":
@@ -160,9 +231,22 @@ components:
       type: string
     version:
       type: string
+    width:
+      type: number
+    height:
+      type: number
     iconCount:
       type: integer
       format: int32
+  DeleteIconSetResponse:
+   type: object
+   properties:
+    deleted:
+     type: boolean
+    errorCode:
+     type: string
+    resource:
+     $ref: '#/components/schemas/IconSet'
   IconCriteria:
    type: object
    properties:
@@ -172,6 +256,26 @@ components:
      type: array
      items:
       type: string
+    locked:
+     type: boolean
+  UpdateIcon:
+   type: object
+   properties:
+    modificationCount:
+     type: integer
+     format: int32
+    name:
+     type: string
+    type:
+     type: string
+    prefix:
+     type: string
+    version:
+     type: string
+    locked:
+     type: boolean
+    parent:
+     type: string
   IconListResponse:
    type: object
    properties:
@@ -182,6 +286,11 @@ components:
   Icon:
    type: object
    properties:
+    id:
+     type: string
+    modificationCount:
+     type: integer
+     format: int32
     name:
      type: string
     type:
@@ -190,6 +299,17 @@ components:
      type: string
     parent:
      type: string
+    prefix:
+     type: string
+    version:
+     type: string
+    locked:
+     type: boolean
+     default: false
+    width:
+     type: number
+    height:
+     type: number
   ProblemDetailResponse:
    type: object
    properties:

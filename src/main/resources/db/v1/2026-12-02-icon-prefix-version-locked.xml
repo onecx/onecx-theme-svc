@@ -1,0 +1,70 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+        objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS">
+    <changeSet author="dev" id="1795000000000-1">
+        <addColumn tableName="icon">
+            <column name="prefix" type="VARCHAR(255)"/>
+            <column name="version" type="VARCHAR(255)"/>
+            <column name="locked" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <!-- weak reference: copy prefix and version of the related iconset -->
+        <sql>
+            UPDATE icon SET
+                prefix = (SELECT s.prefix FROM icon_set s WHERE s.guid = icon.icon_set_id),
+                version = (SELECT s.version FROM icon_set s WHERE s.guid = icon.icon_set_id)
+            WHERE icon_set_id IS NOT NULL;
+        </sql>
+    </changeSet>
+    <changeSet author="dev" id="1795000000000-2">
+        <dropForeignKeyConstraint baseTableName="icon" constraintName="fk78dsoisg98a89g043shiknfwo"/>
+        <dropColumn tableName="icon" columnName="icon_set_id"/>
+    </changeSet>
+
+    <!-- UNIQUE CONSTRAINT -->
+    <changeSet author="dev" id="1795000000000-3.1">
+      <preConditions onFail="MARK_RAN">
+        <uniqueConstraintExists  tableName="ICON" constraintName="ICON_NAME"/>
+      </preConditions>    
+      <dropUniqueConstraint tableName="icon" constraintName="icon_name"/>
+    </changeSet>
+
+    <changeSet author="dev" id="1795000000000-3.2">
+      <addUniqueConstraint tableName="icon" constraintName="uc_icon_name_prefix"
+                           columnNames="name, prefix, ref_id, tenant_id"/>
+    </changeSet>
+
+    <!-- INDEX -->
+    <changeSet author="dev" id="1795000000000-4.1">
+      <preConditions onFail="MARK_RAN">
+        <indexExists tableName="ICON" indexName="icon_ref_id_idx"/>
+      </preConditions>
+        <dropIndex tableName="icon" indexName="icon_ref_id_idx"/>
+    </changeSet>
+
+    <changeSet author="dev" id="1795000000000-4.2">
+      <createIndex tableName="icon" indexName="idx_icon_prefix" using="btree">
+        <column name="prefix"/>
+        <column name="ref_id"/>
+        <column name="tenant_id"/>
+      </createIndex>
+    </changeSet>
+
+    <!-- TABLE COLUMNS -->
+    <changeSet author="dev" id="1795000000000-4">
+        <addColumn tableName="icon_set">
+            <column name="width" type="DOUBLE PRECISION" />
+            <column name="height" type="DOUBLE PRECISION" />
+        </addColumn>
+    </changeSet>
+    <changeSet author="dev" id="1795000000000-5">
+        <addColumn tableName="icon">
+            <column name="width" type="DOUBLE PRECISION"/>
+            <column name="height" type="DOUBLE PRECISION"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

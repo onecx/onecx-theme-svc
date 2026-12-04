@@ -1,15 +1,7 @@
 package org.tkit.onecx.theme.domain.models;
 
-import static jakarta.persistence.CascadeType.*;
-import static jakarta.persistence.FetchType.LAZY;
-
-import java.util.ArrayList;
-import java.util.List;
-
 import jakarta.persistence.*;
 
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.TenantId;
 import org.tkit.quarkus.jpa.models.TraceableEntity;
 
@@ -41,11 +33,12 @@ public class IconSet extends TraceableEntity {
     @Column(name = "VERSION")
     private String version;
 
+    @Column(name = "WIDTH")
+    private Double width;
+
+    @Column(name = "HEIGHT")
+    private Double height;
+
     @Column(name = "ICON_COUNT")
     private Integer iconCount;
-
-    @OneToMany(cascade = { REMOVE, REFRESH, PERSIST, MERGE }, fetch = LAZY, orphanRemoval = true)
-    @JoinColumn(name = "ICON_SET_ID")
-    @OnDelete(action = OnDeleteAction.CASCADE)
-    private List<Icon> icons = new ArrayList<>();
 }

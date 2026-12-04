@@ -40,7 +40,10 @@ public class IconRestControllerV1 implements IconsV1Api {
 
     @Override
     public Response findIconsByNamesAndRefId(String refId, IconCriteriaDTOV1 iconCriteriaDTO) {
-        var icons = iconDAO.findIconsByNamesAndRefId(new HashSet<>(iconCriteriaDTO.getNames()), refId).toList();
+        var icons = iconDAO
+                .findIconsByRefIdPrefixAndNames(refId, iconCriteriaDTO.getPrefix(), new HashSet<>(iconCriteriaDTO.getNames()),
+                        iconCriteriaDTO.getLocked())
+                .toList();
         icons = iconService.resolveAliases(icons);
 
         IconListResponseDTOV1 res = new IconListResponseDTOV1();
