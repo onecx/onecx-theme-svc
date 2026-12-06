@@ -8,6 +8,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 import org.tkit.onecx.theme.domain.daos.IconDAO;
+import org.tkit.onecx.theme.domain.daos.IconSetDAO;
 import org.tkit.onecx.theme.domain.daos.ImageDAO;
 import org.tkit.onecx.theme.domain.daos.ThemeDAO;
 import org.tkit.onecx.theme.domain.models.Image;
@@ -28,6 +29,9 @@ public class ThemeService {
     @Inject
     IconDAO iconDAO;
 
+    @Inject
+    IconSetDAO iconSetDAO;
+
     @Transactional
     public void deleteTheme(String id) {
 
@@ -37,6 +41,7 @@ public class ThemeService {
             // workaround for images
             imageDAO.deleteQueryByRefId(theme.getName());
             iconDAO.deleteQueryByRefId(theme.getName());
+            iconSetDAO.deleteQueryByRefId(theme.getName());
         }
     }
 

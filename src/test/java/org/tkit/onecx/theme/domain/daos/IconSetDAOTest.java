@@ -36,6 +36,8 @@ class IconSetDAOTest extends AbstractTest {
                 IconSetDAO.ErrorKeys.ERROR_FIND_ICONSET_BY_REFID_AND_PREFIX);
         methodExceptionTests(() -> dao.findOptionalByPrefixAndRefId(null, null),
                 IconSetDAO.ErrorKeys.ERROR_FIND_ICONSET_BY_REFID_AND_PREFIX);
+        methodExceptionTests(() -> dao.deleteQueryByRefId(null),
+                IconSetDAO.ErrorKeys.FAILED_TO_DELETE_BY_REF_ID_QUERY);
     }
 
     void methodExceptionTests(Executable fn, Enum<?> key) {
