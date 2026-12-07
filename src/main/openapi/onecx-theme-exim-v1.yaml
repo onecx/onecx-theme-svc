@@ -13,7 +13,7 @@ paths:
   /exim/v1/themes/export:
     post:
       security:
-        - oauth2: [ ocx-th:all, ocx-th:read ]
+        - oauth2: [ocx-th:all, ocx-th:read]
       tags:
         - themesExportImport
       description: Export one or multiple themes
@@ -23,20 +23,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ExportThemeRequest'
+              $ref: "#/components/schemas/ExportThemeRequest"
       responses:
         "200":
           description: Theme exported successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ThemeSnapshot'
+                $ref: "#/components/schemas/ThemeSnapshot"
         "404":
           description: Themes not found
   /exim/v1/themes/import:
     post:
       security:
-        - oauth2: [ ocx-th:all, ocx-th:write ]
+        - oauth2: [ocx-th:all, ocx-th:write]
       tags:
         - themesExportImport
       description: Import one or multiple themes
@@ -46,24 +46,24 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ThemeSnapshot'
+              $ref: "#/components/schemas/ThemeSnapshot"
       responses:
         "200":
           description: Themes imported successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ImportThemeResponse'
+                $ref: "#/components/schemas/ImportThemeResponse"
         "400":
           description: Bad request
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/EximProblemDetailResponse'
+                $ref: "#/components/schemas/EximProblemDetailResponse"
   /exim/v1/themes/operator:
     post:
       security:
-        - oauth2: [ ocx-th:all, ocx-th:write ]
+        - oauth2: [ocx-th:all, ocx-th:write]
       tags:
         - themesExportImport
       description: Import themes by the onecx operator only
@@ -73,20 +73,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ThemeSnapshot'
+              $ref: "#/components/schemas/ThemeSnapshot"
       responses:
         "200":
           description: Theme imported successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ImportThemeResponse'
+                $ref: "#/components/schemas/ImportThemeResponse"
         "400":
           description: Bad request
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/EximProblemDetailResponse'
+                $ref: "#/components/schemas/EximProblemDetailResponse"
 components:
   securitySchemes:
     oauth2:
@@ -115,12 +115,12 @@ components:
           minLength: 10
           description: ID of the request
         created:
-          $ref: '#/components/schemas/OffsetDateTime'
+          $ref: "#/components/schemas/OffsetDateTime"
         themes:
           type: object
           nullable: false
           additionalProperties:
-            $ref: '#/components/schemas/EximTheme'
+            $ref: "#/components/schemas/EximTheme"
     ImportThemeResponse:
       type: object
       properties:
@@ -130,7 +130,7 @@ components:
           description: ID of the request
         themes:
           additionalProperties:
-            $ref: '#/components/schemas/ImportThemeResponseStatus'
+            $ref: "#/components/schemas/ImportThemeResponseStatus"
     ImportThemeResponseStatus:
       type: string
       enum:
@@ -163,9 +163,9 @@ components:
         overrides:
           type: array
           items:
-            $ref: '#/components/schemas/EximThemeOverride'
+            $ref: "#/components/schemas/EximThemeOverride"
         images:
-          $ref: '#/components/schemas/Images'
+          $ref: "#/components/schemas/Images"
         mandatory:
           type: boolean
           default: false
@@ -183,11 +183,11 @@ components:
         params:
           type: array
           items:
-            $ref: '#/components/schemas/EximProblemDetailParam'
+            $ref: "#/components/schemas/EximProblemDetailParam"
         invalidParams:
           type: array
           items:
-            $ref: '#/components/schemas/EximProblemDetailInvalidParam'
+            $ref: "#/components/schemas/EximProblemDetailInvalidParam"
     EximProblemDetailParam:
       type: object
       properties:
@@ -210,7 +210,7 @@ components:
       type: object
       nullable: false
       additionalProperties:
-        $ref: '#/components/schemas/Image'
+        $ref: "#/components/schemas/Image"
     Image:
       type: object
       properties:
@@ -223,7 +223,7 @@ components:
       type: object
       properties:
         type:
-          $ref: '#/components/schemas/EximOverrideType'
+          $ref: "#/components/schemas/EximOverrideType"
         alias:
           type: string
         pos:
