@@ -13,7 +13,7 @@ paths:
   /internal/images/{refId}/availableTypes:
     get:
       security:
-        - oauth2: [ ocx-th:all, ocx-th:read ]
+        - oauth2: [ocx-th:all, ocx-th:read]
       tags:
         - imagesInternal
       description: Get available image types
@@ -30,11 +30,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AvailableImageTypes'
+                $ref: "#/components/schemas/AvailableImageTypes"
   /internal/images/{refId}/{refType}:
     get:
       security:
-        - oauth2: [ ocx-th:all, ocx-th:read ]
+        - oauth2: [ocx-th:all, ocx-th:read]
       tags:
         - imagesInternal
       description: Get an image by its reference id and type
@@ -65,10 +65,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProblemDetailResponse'
+                $ref: "#/components/schemas/ProblemDetailResponse"
     delete:
       security:
-        - oauth2: [ ocx-th:all, ocx-th:delete ]
+        - oauth2: [ocx-th:all, ocx-th:delete]
       tags:
         - imagesInternal
       description: Delete an image by its reference id and type
@@ -90,16 +90,16 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ImageInfo'
+                $ref: "#/components/schemas/ImageInfo"
         "400":
           description: Bad request
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProblemDetailResponse'
+                $ref: "#/components/schemas/ProblemDetailResponse"
     post:
       security:
-        - oauth2: [ ocx-th:all, ocx-th:write ]
+        - oauth2: [ocx-th:all, ocx-th:write]
       tags:
         - imagesInternal
       description: Upload an images by its reference id and type
@@ -142,13 +142,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ImageInfo'
+                $ref: "#/components/schemas/ImageInfo"
         "400":
           description: Bad Request
   /internal/images/{refId}:
     delete:
       security:
-        - oauth2: [ ocx-th:all, ocx-th:delete ]
+        - oauth2: [ocx-th:all, ocx-th:delete]
       tags:
         - imagesInternal
       description: Delete an image by its reference id
@@ -165,13 +165,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ImageInfo'
+                $ref: "#/components/schemas/ImageInfo"
         "400":
           description: Bad request
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProblemDetailResponse'
+                $ref: "#/components/schemas/ProblemDetailResponse"
 components:
   securitySchemes:
     oauth2:
@@ -187,10 +187,10 @@ components:
   schemas:
     MimeType:
       type: string
-      enum: [ "image/x-icon", "image/svg+xml", "image/png", "image/jpg", "image/jpeg" ]
+      enum: ["image/x-icon", "image/svg+xml", "image/png", "image/jpg", "image/jpeg"]
     RefType:
       type: string
-      enum: [ logo, logo-small, favicon ]
+      enum: [logo, logo-small, favicon]
     ImageInfo:
       type: object
       properties:
@@ -213,11 +213,11 @@ components:
         params:
           type: array
           items:
-            $ref: '#/components/schemas/ProblemDetailParam'
+            $ref: "#/components/schemas/ProblemDetailParam"
         invalidParams:
           type: array
           items:
-            $ref: '#/components/schemas/ProblemDetailInvalidParam'
+            $ref: "#/components/schemas/ProblemDetailInvalidParam"
     ProblemDetailParam:
       type: object
       properties:

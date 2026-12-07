@@ -13,7 +13,7 @@ paths:
   /internal/themes:
     post:
       security:
-        - oauth2: [ ocx-th:all, ocx-th:write ]
+        - oauth2: [ocx-th:all, ocx-th:write]
       tags:
         - themesInternal
       description: Create a new theme
@@ -23,7 +23,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateTheme'
+              $ref: "#/components/schemas/CreateTheme"
       responses:
         "201":
           description: Theme created successfully
@@ -36,17 +36,17 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Theme'
+                $ref: "#/components/schemas/Theme"
         "400":
           description: Bad request
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProblemDetailResponse'
+                $ref: "#/components/schemas/ProblemDetailResponse"
   /internal/themes/{id}:
     get:
       security:
-        - oauth2: [ ocx-th:all, ocx-th:read ]
+        - oauth2: [ocx-th:all, ocx-th:read]
       tags:
         - themesInternal
       description: Get a theme by its id
@@ -63,12 +63,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Theme'
+                $ref: "#/components/schemas/Theme"
         "404":
           description: Theme not found
     put:
       security:
-        - oauth2: [ ocx-th:all, ocx-th:write ]
+        - oauth2: [ocx-th:all, ocx-th:write]
       tags:
         - themesInternal
       description: Update a theme by its id
@@ -84,7 +84,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateTheme'
+              $ref: "#/components/schemas/UpdateTheme"
       responses:
         "204":
           description: Theme updated successfully
@@ -93,12 +93,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProblemDetailResponse'
+                $ref: "#/components/schemas/ProblemDetailResponse"
         "404":
           description: Theme not found
     delete:
       security:
-        - oauth2: [ ocx-th:all, ocx-th:delete ]
+        - oauth2: [ocx-th:all, ocx-th:delete]
       tags:
         - themesInternal
       description: Delete a theme by its id
@@ -115,7 +115,7 @@ paths:
   /internal/themes/info:
     get:
       security:
-        - oauth2: [ ocx-th:all, ocx-th:read ]
+        - oauth2: [ocx-th:all, ocx-th:read]
       tags:
         - themesInternal
       description: Get a list of all themes
@@ -126,13 +126,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ThemeInfoList'
+                $ref: "#/components/schemas/ThemeInfoList"
         "404":
           description: Themes not found
   /internal/themes/search:
     post:
       security:
-        - oauth2: [ ocx-th:all, ocx-th:read ]
+        - oauth2: [ocx-th:all, ocx-th:read]
       tags:
         - themesInternal
       description: Search for themes by search criteria
@@ -142,7 +142,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ThemeSearchCriteria'
+              $ref: "#/components/schemas/ThemeSearchCriteria"
       responses:
         "200":
           description: Theme search results retrieved successfully
@@ -151,11 +151,11 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/ThemePageResult'
+                  $ref: "#/components/schemas/ThemePageResult"
   /internal/themes/name/{name}:
     get:
       security:
-        - oauth2: [ ocx-th:all, ocx-th:read ]
+        - oauth2: [ocx-th:all, ocx-th:read]
       tags:
         - themesInternal
       description: Load a single theme by its name
@@ -172,7 +172,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Theme'
+                $ref: "#/components/schemas/Theme"
         "404":
           description: Theme not found
 components:
@@ -210,7 +210,7 @@ components:
         themes:
           type: array
           items:
-            $ref: '#/components/schemas/ThemeInfo'
+            $ref: "#/components/schemas/ThemeInfo"
     ThemeInfo:
       type: object
       properties:
@@ -238,7 +238,7 @@ components:
         stream:
           type: array
           items:
-            $ref: '#/components/schemas/Theme'
+            $ref: "#/components/schemas/Theme"
     Theme:
       required:
         - name
@@ -249,11 +249,11 @@ components:
           format: int32
           type: integer
         creationDate:
-          $ref: '#/components/schemas/OffsetDateTime'
+          $ref: "#/components/schemas/OffsetDateTime"
         creationUser:
           type: string
         modificationDate:
-          $ref: '#/components/schemas/OffsetDateTime'
+          $ref: "#/components/schemas/OffsetDateTime"
         modificationUser:
           type: string
         id:
@@ -285,7 +285,7 @@ components:
         overrides:
           type: array
           items:
-            $ref: '#/components/schemas/ThemeOverride'
+            $ref: "#/components/schemas/ThemeOverride"
         operator:
           type: boolean
           default: false
@@ -310,11 +310,11 @@ components:
         params:
           type: array
           items:
-            $ref: '#/components/schemas/ProblemDetailParam'
+            $ref: "#/components/schemas/ProblemDetailParam"
         invalidParams:
           type: array
           items:
-            $ref: '#/components/schemas/ProblemDetailInvalidParam'
+            $ref: "#/components/schemas/ProblemDetailInvalidParam"
     ProblemDetailParam:
       type: object
       properties:
@@ -362,7 +362,7 @@ components:
         overrides:
           type: array
           items:
-            $ref: '#/components/schemas/ThemeOverride'
+            $ref: "#/components/schemas/ThemeOverride"
         mandatory:
           type: boolean
           default: false
@@ -407,7 +407,7 @@ components:
         overrides:
           type: array
           items:
-            $ref: '#/components/schemas/ThemeOverride'
+            $ref: "#/components/schemas/ThemeOverride"
         mandatory:
           type: boolean
         fonts:
@@ -418,7 +418,7 @@ components:
       type: object
       properties:
         type:
-          $ref: '#/components/schemas/OverrideType'
+          $ref: "#/components/schemas/OverrideType"
         alias:
           type: string
         pos:

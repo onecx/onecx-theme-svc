@@ -13,7 +13,7 @@ paths:
   /v1/themes:
     get:
       security:
-        - oauth2: [ ocx-th:read ]
+        - oauth2: [ocx-th:read]
       tags:
         - themes
       description: Get a list of all themes
@@ -24,13 +24,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ThemeInfoList'
+                $ref: "#/components/schemas/ThemeInfoList"
         "404":
           description: Themes not found
   /v1/themes/{name}:
     get:
       security:
-        - oauth2: [ ocx-th:read ]
+        - oauth2: [ocx-th:read]
       tags:
         - themes
       description: Get a single theme by its name
@@ -47,13 +47,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Theme'
+                $ref: "#/components/schemas/Theme"
         "404":
           description: Theme not found
   /v1/themes/{name}/favicon:
     get:
       security:
-        - oauth2: [ ocx-th:read ]
+        - oauth2: [ocx-th:read]
       tags:
         - themes
       description: Get the favicon of a theme by its name
@@ -79,7 +79,7 @@ paths:
   /v1/themes/{name}/logo:
     get:
       security:
-        - oauth2: [ ocx-th:read ]
+        - oauth2: [ocx-th:read]
       tags:
         - themes
       description: Get a logo of a theme by its name
@@ -111,7 +111,7 @@ paths:
   /v1/themes/{name}/images/{refType}:
     get:
       security:
-        - oauth2: [ ocx-th:read ]
+        - oauth2: [ocx-th:read]
       tags:
         - themes
       description: Get an image of a theme by its name and reference type
@@ -142,7 +142,7 @@ paths:
   /v1/themes/{name}/images/availableTypes:
     get:
       security:
-        - oauth2: [ ocx-th:read ]
+        - oauth2: [ocx-th:read]
       tags:
         - themes
       description: Get available image types
@@ -159,7 +159,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AvailableImageTypes'
+                $ref: "#/components/schemas/AvailableImageTypes"
 components:
   securitySchemes:
     oauth2:
@@ -172,7 +172,7 @@ components:
   schemas:
     RefType:
       type: string
-      enum: [ logo, logo-small, favicon ]
+      enum: [logo, logo-small, favicon]
     AvailableImageTypes:
       type: object
       properties:
@@ -186,7 +186,7 @@ components:
         themes:
           type: array
           items:
-            $ref: '#/components/schemas/ThemeInfo'
+            $ref: "#/components/schemas/ThemeInfo"
     ThemeInfo:
       type: object
       properties:
@@ -226,7 +226,7 @@ components:
         overrides:
           type: array
           items:
-            $ref: '#/components/schemas/ThemeOverride'
+            $ref: "#/components/schemas/ThemeOverride"
         fonts:
           type: string
         customCssVariables:
@@ -235,7 +235,7 @@ components:
       type: object
       properties:
         type:
-          $ref: '#/components/schemas/OverrideType'
+          $ref: "#/components/schemas/OverrideType"
         alias:
           type: string
         pos:

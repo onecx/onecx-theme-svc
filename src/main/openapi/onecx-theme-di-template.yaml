@@ -10,13 +10,13 @@ paths:
   /import/theme:
     post:
       security:
-        - oauth2: [ ocx-th:write ]
+        - oauth2: [ocx-th:write]
       operationId: importTheme
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TemplateImport'
+              $ref: "#/components/schemas/TemplateImport"
       responses:
         200:
           description: Template imported successfully
@@ -34,12 +34,12 @@ components:
       type: object
       properties:
         themes:
-          $ref: '#/components/schemas/TemplateThemes'
+          $ref: "#/components/schemas/TemplateThemes"
     TemplateThemes:
       type: object
       nullable: false
       additionalProperties:
-        $ref: '#/components/schemas/TemplateTheme'
+        $ref: "#/components/schemas/TemplateTheme"
     TemplateTheme:
       type: object
       required:
@@ -58,7 +58,7 @@ components:
         faviconUrl:
           type: string
         images:
-          $ref: '#/components/schemas/TemplateImages'
+          $ref: "#/components/schemas/TemplateImages"
         previewImageUrl:
           type: string
         assetsUpdateDate:
@@ -68,7 +68,7 @@ components:
         overrides:
           type: array
           items:
-            $ref: '#/components/schemas/TemplateThemeOverride'
+            $ref: "#/components/schemas/TemplateThemeOverride"
         mandatory:
           type: boolean
           default: false
@@ -80,7 +80,7 @@ components:
       type: object
       nullable: false
       additionalProperties:
-        $ref: '#/components/schemas/TemplateImage'
+        $ref: "#/components/schemas/TemplateImage"
     TemplateImage:
       type: object
       properties:
@@ -93,7 +93,7 @@ components:
       type: object
       properties:
         type:
-          $ref: '#/components/schemas/TemplateOverrideType'
+          $ref: "#/components/schemas/TemplateOverrideType"
         value:
           type: string
     TemplateOverrideType:
