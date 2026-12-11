@@ -174,7 +174,7 @@ class IconRestControllerUploadTest extends AbstractTest {
                 .when()
                 .body(iconSet)
                 .contentType(APPLICATION_JSON)
-                .post("/iconsets/{refId}")
+                .post("/iconsets/{refId}/upload")
                 .then()
                 .statusCode(BAD_REQUEST.getStatusCode())
                 .contentType(APPLICATION_JSON)
@@ -189,7 +189,7 @@ class IconRestControllerUploadTest extends AbstractTest {
                 .when()
                 .body("{\"prefix\":123,\"icons\":{\"home\":{\"body\":\"<g/>\"}}}")
                 .contentType(APPLICATION_JSON)
-                .post("/iconsets/{refId}")
+                .post("/iconsets/{refId}/upload")
                 .then()
                 .statusCode(BAD_REQUEST.getStatusCode());
     }
@@ -201,7 +201,7 @@ class IconRestControllerUploadTest extends AbstractTest {
                 .when()
                 .body(body)
                 .contentType(APPLICATION_JSON)
-                .post("/iconsets/{refId}")
+                .post("/iconsets/{refId}/upload")
                 .then()
                 .statusCode(CREATED.getStatusCode());
     }

@@ -1,6 +1,12 @@
 package org.tkit.onecx.theme.domain.services;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -34,9 +40,11 @@ public class IconService {
     /**
      * Creates or refreshes the iconset with the prefix of the uploaded data and creates the icons which do not exist yet
      * for that prefix. Existing icons (e.g. locked ones) are not changed.
+     *
+     * @return the created or refreshed iconset
      */
     @Transactional(Transactional.TxType.REQUIRED)
-    public void createIcons(byte[] iconSetData, String refId) throws IOException {
+    public IconSet createIcons(byte[] iconSetData, String refId) throws IOException {
 
         ObjectMapper mapper = new ObjectMapper();
         var jsonData = mapper.readTree(iconSetData);
@@ -99,7 +107,70 @@ public class IconService {
         iconDAO.create(iconListToCreate);
         log.info("Iconset '{}' of '{}' {}, {} icon(s) created", prefix, refId, isNew ? "created" : "refreshed",
                 iconListToCreate.size());
+        return iconSet;
     }
+
+    /**
+     * Downloads the iconset from the given url and creates or refreshes it like an upload does. The iconset is only
+     * imported if no iconset of the refId was imported from a url before.
+     *
+     * @return the created or refreshed iconset with its source url and import date set
+     */
+    @Transactional(Transactional.TxType.REQUIRED)
+    public IconSet importIconSet(String refId, String url) throws IOException {
+        var iconSetData = download(url, refId);
+        JsonNode prefixNode;
+        try {
+            prefixNode = new ObjectMapper().readTree(iconSetData).get("prefix");
+        } catch (IOException e) {
+            throw new ConstraintException("The iconset data of '" + url + "' is not valid JSON",
+                    ErrorKeys.ICONSET_INVALID_DATA, null);
+        }
+        if (prefixNode == null || !prefixNode.isTextual()) {
+            throw new ConstraintException("The iconset data of '" + url + "' contains no prefix",
+                    ErrorKeys.ICONSET_MISSING_PREFIX, null);
+        }
+        var alreadyImported = iconSetDAO.findByRefId(refId).stream().anyMatch(iconSet -> iconSet.getSourceUrl() != null);
+        if (alreadyImported) {
+            throw new ConstraintException(
+                    "The iconsets of '" + refId + "' are already imported from a source url",
+                    ErrorKeys.SOURCE_URL_ALREADY_SET, null);
+        }
+        var iconSet = createIcons(iconSetData, refId);
+        iconSet.setSourceUrl(url);
+        iconSet.setImportDate(LocalDateTime.now());
+        return iconSetDAO.update(iconSet);
+    }
+
+    /**
+     * Downloads the resource of the given url, a non-2xx response or an error causes a
+     * {@link ConstraintException} with the error key {@link ErrorKeys#ICONSET_DOWNLOAD_FAILED}.
+     */
+    private static byte[] download(String url, String refId) {
+        try {
+            var response = HTTP_CLIENT.send(HttpRequest.newBuilder(URI.create(url)).GET().build(),
+                    HttpResponse.BodyHandlers.ofByteArray());
+            if (response.statusCode() != 200) {
+                throw new IOException("The url '" + url + "' returned the status " + response.statusCode());
+            }
+            return response.body();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw downloadFailed(url, e);
+        } catch (IOException | RuntimeException e) {
+            throw downloadFailed(url, e);
+        }
+    }
+
+    private static ConstraintException downloadFailed(String url, Exception cause) {
+        log.error("Error downloading the iconset from '{}': {}", url, cause.getMessage());
+        return new ConstraintException("The iconset could not be downloaded from '" + url + "'",
+                ErrorKeys.ICONSET_DOWNLOAD_FAILED, cause);
+    }
+
+    private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(10))
+            .build();
 
     /** Returns the number of the node if it contains a number, otherwise null. */
     private static Double numberOrNull(JsonNode node) {
@@ -207,7 +278,10 @@ public class IconService {
 
     public enum ErrorKeys {
         ICONSET_CONTAINS_LOCKED_ICONS,
-        ICONSET_MISSING_PREFIX
+        ICONSET_MISSING_PREFIX,
+        ICONSET_INVALID_DATA,
+        ICONSET_DOWNLOAD_FAILED,
+        SOURCE_URL_ALREADY_SET
     }
 
 }

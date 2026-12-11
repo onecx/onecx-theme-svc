@@ -1,5 +1,7 @@
 package org.tkit.onecx.theme.domain.models;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.*;
 
 import org.hibernate.annotations.TenantId;
@@ -41,4 +43,10 @@ public class IconSet extends TraceableEntity {
 
     @Column(name = "ICON_COUNT")
     private Integer iconCount;
+
+    @Column(name = "SOURCE_URL")
+    private String sourceUrl;
+
+    @Column(name = "IMPORTDATE")
+    private LocalDateTime importDate;
 }

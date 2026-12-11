@@ -126,7 +126,7 @@ class IconRestControllerUpdateTest extends AbstractTest {
                 .when()
                 .body("{\"prefix\":\"min\",\"icons\":{\"home\":{\"body\":\"<g/>\"}}}".getBytes())
                 .contentType(APPLICATION_JSON)
-                .post("/iconsets/{refId}")
+                .post("/iconsets/{refId}/upload")
                 .then()
                 .statusCode(CREATED.getStatusCode());
         assertThat(iconCounts(refId)).containsEntry("mdi", 5).containsEntry("min", 1);
@@ -255,7 +255,7 @@ class IconRestControllerUpdateTest extends AbstractTest {
                 .when()
                 .body(FILE)
                 .contentType(APPLICATION_JSON)
-                .post("/iconsets/{refId}")
+                .post("/iconsets/{refId}/upload")
                 .then()
                 .statusCode(CREATED.getStatusCode());
     }

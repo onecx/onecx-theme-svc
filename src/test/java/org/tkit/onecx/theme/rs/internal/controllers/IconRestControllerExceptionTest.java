@@ -45,7 +45,7 @@ class IconRestControllerExceptionTest extends AbstractTest {
                 .when()
                 .body(FILE)
                 .contentType(APPLICATION_JSON)
-                .post("/iconsets/{refId}")
+                .post("/iconsets/{refId}/upload")
                 .then()
                 .statusCode(BAD_REQUEST.getStatusCode());
     }

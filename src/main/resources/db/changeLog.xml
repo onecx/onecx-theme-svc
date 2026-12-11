@@ -19,4 +19,5 @@
     <include relativeToChangelogFile="true" file="v1/2026-11-15-override-alias-position.xml"/>
     <include relativeToChangelogFile="true" file="v1/2026-12-02-icon-prefix-version-locked.xml"/>
     <include relativeToChangelogFile="true" file="v1/2026-12-09-replace-whitespaces.xml"/>
+    <include relativeToChangelogFile="true" file="v1/2026-12-10-add-iconset-import.xml"/>
 </databaseChangeLog>

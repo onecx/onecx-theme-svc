@@ -48,7 +48,7 @@ class IconServiceDeleteTest extends AbstractTest {
                 .when()
                 .body(FILE)
                 .contentType(APPLICATION_JSON)
-                .post("/iconsets/{refId}")
+                .post("/iconsets/{refId}/upload")
                 .then()
                 .statusCode(CREATED.getStatusCode());
 

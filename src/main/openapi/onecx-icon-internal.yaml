@@ -135,6 +135,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProblemDetailResponse"
+  /internal/iconsets/{refId}/upload:
     post:
       security:
         - oauth2: [ocx-th:all, ocx-th:write]
@@ -158,6 +159,39 @@ paths:
       responses:
         "201":
           description: Icon uploaded successfully
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetailResponse"
+  /internal/iconsets/{refId}/import-url:
+    post:
+      security:
+        - oauth2: [ocx-th:all, ocx-th:write]
+      tags:
+        - iconsInternal
+      description: Import an icon set from the given url, fails if the icon set is already imported from a url
+      parameters:
+        - name: refId
+          in: path
+          required: true
+          schema:
+            type: string
+      operationId: importIconSetByUrl
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportIconSetRequest"
+      responses:
+        "200":
+          description: Icon set imported successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IconSet"
         "400":
           description: Bad request
           content:
@@ -238,6 +272,18 @@ components:
         iconCount:
           type: integer
           format: int32
+        sourceUrl:
+          type: string
+        importDate:
+          type: string
+          format: date-time
+    ImportIconSetRequest:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
     DeleteIconSetResponse:
       type: object
       properties:
