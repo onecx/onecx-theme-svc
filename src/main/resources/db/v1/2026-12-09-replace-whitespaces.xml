@@ -10,7 +10,7 @@
         <columnExists tableName="theme" columnName="name"/>
     </preConditions>
 
-    <comment>Replace multiple whitespaces in deine_spalte with a single underscore</comment>
+    <comment>Replace multiple whitespaces in theme name column with a single underscore</comment>
 
     <sql>
         UPDATE theme
