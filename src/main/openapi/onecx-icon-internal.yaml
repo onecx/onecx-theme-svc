@@ -277,6 +277,9 @@ components:
         importDate:
           type: string
           format: date-time
+        info:
+          type: object
+          description: The "info" part of the imported iconset data in JSON format
     ImportIconSetRequest:
       type: object
       required:

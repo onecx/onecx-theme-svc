@@ -15,4 +15,9 @@
             <column name="importdate" type="TIMESTAMP WITHOUT TIME ZONE"/>
         </addColumn>
     </changeSet>
+    <changeSet author="dev (generated)" id="1765324800000-3">
+        <addColumn tableName="icon_set">
+            <column name="info" type="BYTEA"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

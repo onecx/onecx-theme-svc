@@ -49,4 +49,9 @@ public class IconSet extends TraceableEntity {
 
     @Column(name = "IMPORTDATE")
     private LocalDateTime importDate;
+
+    /** The "info" part of the imported iconset data in JSON format. */
+    @Convert(converter = Utf8BytesConverter.class)
+    @Column(name = "INFO", columnDefinition = "BYTEA")
+    private String info;
 }

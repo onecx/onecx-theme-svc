@@ -81,6 +81,8 @@ class IconRestControllerImportUrlTest extends AbstractTest {
         assertThat(iconSet.getPrefix()).isEqualTo("mdi");
         assertThat(iconSet.getSourceUrl()).isEqualTo(url);
         assertThat(iconSet.getImportDate()).isNotNull();
+        // the "info" part of the downloaded data is stored and returned as JSON
+        assertThat(asMap(iconSet.getInfo())).containsEntry("name", "Material Design Icons");
 
         // the icons of the iconset are imported as well
         assertThat(icons(refId)).isNotEmpty();
@@ -159,6 +161,11 @@ class IconRestControllerImportUrlTest extends AbstractTest {
 
     private static String url(String path) {
         return "http://localhost:" + wireMock.port() + path;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asMap(Object value) {
+        return (Map<String, Object>) value;
     }
 
     private static String fixture(String name) {

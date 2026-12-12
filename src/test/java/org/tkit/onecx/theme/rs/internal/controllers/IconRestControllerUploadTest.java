@@ -11,6 +11,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import org.junit.jupiter.api.Test;
@@ -69,6 +70,22 @@ class IconRestControllerUploadTest extends AbstractTest {
         var c = find(icons, "dim:c");
         assertThat(c.getWidth()).isEqualByComparingTo("24");
         assertThat(c.getHeight()).isEqualByComparingTo("10");
+    }
+
+    @Test
+    void uploadSetsImportDate_Test() {
+        var refId = "uploadImportDateTheme";
+        upload(refId, file());
+
+        // the upload sets the import date, no source url is set
+        var iconSet = iconSets(refId).get(0);
+        assertThat(iconSet.getImportDate()).isNotNull();
+        assertThat(iconSet.getSourceUrl()).isNull();
+        // the "info" part of the uploaded data is stored and returned as JSON
+        var info = asMap(iconSet.getInfo());
+        assertThat(info).containsEntry("name", "Material Design Icons");
+        assertThat(info).containsEntry("total", 3);
+        assertThat(asMap(info.get("license"))).containsEntry("spdx", "Apache-2.0");
     }
 
     @Test
@@ -244,5 +261,10 @@ class IconRestControllerUploadTest extends AbstractTest {
 
     private static IconDTO find(List<IconDTO> icons, String name) {
         return icons.stream().filter(i -> name.equals(i.getName())).findFirst().orElseThrow();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asMap(Object value) {
+        return (Map<String, Object>) value;
     }
 }

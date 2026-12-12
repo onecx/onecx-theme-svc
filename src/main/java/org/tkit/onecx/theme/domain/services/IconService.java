@@ -56,7 +56,7 @@ public class IconService {
         String prefix = prefixNode.asText();
         var aliases = jsonData.get("aliases");
         var icons = jsonData.get("icons");
-        var info = jsonData.path("info");
+        var info = jsonData.get("info");
 
         var iconSet = iconSetDAO.findOptionalByPrefixAndRefId(prefix, refId);
         var isNew = iconSet == null;
@@ -65,10 +65,13 @@ public class IconService {
             iconSet.setPrefix(prefix);
             iconSet.setRefId(refId);
         }
-        iconSet.setName(info.path("name").asText());
-        iconSet.setVersion(info.path("version").asText());
+        iconSet.setName(info != null ? info.path("name").asText() : null);
+        iconSet.setVersion(info != null ? info.path("version").asText() : null);
         iconSet.setWidth(numberOrNull(jsonData.path("width")));
         iconSet.setHeight(numberOrNull(jsonData.path("height")));
+        iconSet.setInfo(info != null && info.isObject() ? info.toString() : null);
+        // only set when the upload succeeds, so an invalid payload leaves importDate untouched
+        var importDate = LocalDateTime.now();
 
         var existingNames = iconDAO.findIconNamesByRefIdAndPrefix(refId, prefix);
         var version = iconSet.getVersion();
@@ -99,6 +102,7 @@ public class IconService {
 
         // existing icons are kept, so the count is not the one of the uploaded data
         iconSet.setIconCount(existingNames.size() + iconListToCreate.size());
+        iconSet.setImportDate(importDate);
         if (isNew) {
             iconSetDAO.create(iconSet);
         } else {
@@ -114,7 +118,7 @@ public class IconService {
      * Downloads the iconset from the given url and creates or refreshes it like an upload does. The iconset is only
      * imported if no iconset of the refId was imported from a url before.
      *
-     * @return the created or refreshed iconset with its source url and import date set
+     * @return the created or refreshed iconset with its source url set
      */
     @Transactional(Transactional.TxType.REQUIRED)
     public IconSet importIconSet(String refId, String url) throws IOException {
@@ -138,7 +142,6 @@ public class IconService {
         }
         var iconSet = createIcons(iconSetData, refId);
         iconSet.setSourceUrl(url);
-        iconSet.setImportDate(LocalDateTime.now());
         return iconSetDAO.update(iconSet);
     }
 
