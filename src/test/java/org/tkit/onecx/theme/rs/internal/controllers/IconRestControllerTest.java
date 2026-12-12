@@ -38,7 +38,7 @@ class IconRestControllerTest extends AbstractTest {
                 .when()
                 .body(FILE)
                 .contentType(APPLICATION_JSON)
-                .post("/iconsets/{refId}")
+                .post("/iconsets/{refId}/upload")
                 .then()
                 .statusCode(CREATED.getStatusCode());
 
@@ -49,7 +49,7 @@ class IconRestControllerTest extends AbstractTest {
                 .when()
                 .body(FILE)
                 .contentType(APPLICATION_JSON)
-                .post("/iconsets/{refId}")
+                .post("/iconsets/{refId}/upload")
                 .then()
                 .statusCode(CREATED.getStatusCode());
 
@@ -158,7 +158,7 @@ class IconRestControllerTest extends AbstractTest {
                 .when()
                 .body(iconSet)
                 .contentType(APPLICATION_JSON)
-                .post("/iconsets/{refId}")
+                .post("/iconsets/{refId}/upload")
                 .then()
                 .statusCode(CREATED.getStatusCode());
     }

@@ -23,6 +23,7 @@ import gen.org.tkit.onecx.theme.rs.icon.internal.IconsInternalApi;
 import gen.org.tkit.onecx.theme.rs.icon.internal.model.DeleteIconSetResponseDTO;
 import gen.org.tkit.onecx.theme.rs.icon.internal.model.IconCriteriaDTO;
 import gen.org.tkit.onecx.theme.rs.icon.internal.model.IconListResponseDTO;
+import gen.org.tkit.onecx.theme.rs.icon.internal.model.ImportIconSetRequestDTO;
 import gen.org.tkit.onecx.theme.rs.icon.internal.model.UpdateIconDTO;
 import gen.org.tkit.onecx.theme.rs.internal.model.ProblemDetailResponseDTO;
 import lombok.extern.slf4j.Slf4j;
@@ -56,6 +57,18 @@ public class IconRestController implements IconsInternalApi {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
         return Response.status(Response.Status.CREATED).build();
+    }
+
+    @Override
+    public Response importIconSetByUrl(String refId, ImportIconSetRequestDTO importIconSetRequestDTO) {
+        try {
+            var iconSet = iconService.importIconSet(refId, importIconSetRequestDTO.getUrl());
+            return Response.status(Response.Status.OK).entity(iconMapper.map(iconSet)).build();
+        } catch (IOException e) {
+            log.error("Error importing icon set for refId {} from '{}': {}", refId,
+                    importIconSetRequestDTO.getUrl(), e.getMessage());
+            return Response.status(Response.Status.BAD_REQUEST).build();
+        }
     }
 
     @Override

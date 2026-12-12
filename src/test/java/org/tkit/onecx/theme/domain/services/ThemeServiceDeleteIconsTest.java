@@ -65,7 +65,7 @@ class ThemeServiceDeleteIconsTest extends AbstractTest {
                 .when()
                 .body(FILE)
                 .contentType(APPLICATION_JSON)
-                .post("/internal/iconsets/{refId}")
+                .post("/internal/iconsets/{refId}/upload")
                 .then()
                 .statusCode(CREATED.getStatusCode());
     }
