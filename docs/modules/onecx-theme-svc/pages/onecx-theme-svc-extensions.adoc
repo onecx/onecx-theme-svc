@@ -12,13 +12,13 @@ h| Version
 
 | https://onecx.github.io/docs/onecx-quarkus/current/onecx-quarkus/onecx-core.html[Link]
 | 
-| 4.1.0
+| 4.3.0
 
 | onecx-tenant
 
 | https://onecx.github.io/docs/onecx-quarkus/current/onecx-quarkus/onecx-tenant.html[Link]
-| https://github.com/onecx/onecx-quarkus/blob/4.1.0/docs/modules/onecx-quarkus/pages/includes/onecx-tenant.adoc[Link]
-| 4.1.0
+| https://github.com/onecx/onecx-quarkus/blob/4.3.0/docs/modules/onecx-quarkus/pages/includes/onecx-tenant.adoc[Link]
+| 4.3.0
 
 | tkit-quarkus-rest-context
 

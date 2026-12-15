@@ -20,4 +20,13 @@
             <column name="info" type="BYTEA"/>
         </addColumn>
     </changeSet>
+
+  <changeSet id="20261209-1-replace-whitespaces" author="dein-name">
+    <comment>Replace multiple whitespaces in theme name column with a single underscore</comment>
+    <sql>
+        UPDATE image
+        SET    ref_id = REGEXP_REPLACE(TRIM(ref_id), '\s+', '_', 'g')
+        WHERE  ref_id ~ '\s';
+    </sql>
+  </changeSet>
 </databaseChangeLog>
