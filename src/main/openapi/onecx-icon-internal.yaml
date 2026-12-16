@@ -5,7 +5,7 @@ info:
   description: This API provides endpoints to manage IconSets and Icons of themes
   version: 1.0.0
 servers:
-  - url: "http://onecx-theme-svc:8080"
+  - url: 'http://onecx-theme-svc:8080'
 tags:
   - name: iconsInternal
     description: Manage IconSets and Icons
@@ -29,20 +29,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/IconCriteria"
+              $ref: '#/components/schemas/IconCriteria'
       responses:
-        "200":
+        '200':
           description: Icons retrieved successfully
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/IconListResponse"
-        "400":
+                $ref: '#/components/schemas/IconListResponse'
+        '400':
           description: Bad request
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
+                $ref: '#/components/schemas/ProblemDetailResponse'
   /internal/icons/{refId}/{id}:
     put:
       security:
@@ -67,17 +67,17 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateIcon"
+              $ref: '#/components/schemas/UpdateIcon'
       responses:
-        "204":
+        '204':
           description: Icon updated successfully
-        "400":
+        '400':
           description: Bad request
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-        "404":
+                $ref: '#/components/schemas/ProblemDetailResponse'
+        '404':
           description: Icon not found
     delete:
       security:
@@ -98,15 +98,15 @@ paths:
             type: string
       operationId: deleteIcon
       responses:
-        "204":
+        '204':
           description: Icon deleted successfully
-        "400":
+        '400':
           description: Bad request
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
-        "404":
+                $ref: '#/components/schemas/ProblemDetailResponse'
+        '404':
           description: Icon not found
   /internal/iconsets/{refId}:
     get:
@@ -123,18 +123,18 @@ paths:
             type: string
       operationId: findIconSetsByRefId
       responses:
-        "200":
+        '200':
           description: Icon sets retrieved successfully
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/GetIconSetsResponse"
-        "400":
+                $ref: '#/components/schemas/GetIconSetsResponse'
+        '400':
           description: Bad request
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
+                $ref: '#/components/schemas/ProblemDetailResponse'
   /internal/iconsets/{refId}/upload:
     post:
       security:
@@ -157,14 +157,14 @@ paths:
               type: string
               format: binary
       responses:
-        "201":
+        '201':
           description: Icon uploaded successfully
-        "400":
+        '400':
           description: Bad request
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
+                $ref: '#/components/schemas/ProblemDetailResponse'
   /internal/iconsets/{refId}/import-url:
     post:
       security:
@@ -184,20 +184,49 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ImportIconSetRequest"
+              $ref: '#/components/schemas/ImportIconSetRequest'
       responses:
-        "200":
+        '200':
           description: Icon set imported successfully
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/IconSet"
-        "400":
+                $ref: '#/components/schemas/IconSet'
+        '400':
           description: Bad request
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
+                $ref: '#/components/schemas/ProblemDetailResponse'
+  /internal/iconsets/{refId}/reload:
+    post:
+      security:
+        - oauth2: [ocx-th:all, ocx-th:write]
+      tags:
+        - iconsInternal
+      description: Reload the icon set from its source url, locked icons are kept
+      parameters:
+        - name: refId
+          in: path
+          required: true
+          schema:
+            type: string
+      operationId: reloadIconSet
+      responses:
+        '200':
+          description: Icon set reloaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IconSet'
+        '400':
+          description: Bad request, e.g. no source url available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetailResponse'
+        '404':
+          description: Icon set not found
   /internal/iconsets/{refId}/{prefix}:
     delete:
       security:
@@ -218,20 +247,20 @@ paths:
             type: string
       operationId: deleteIconSetByRefIdAndPrefix
       responses:
-        "200":
+        '200':
           description: Iconset not deleted, because it contains locked icons
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/DeleteIconSetResponse"
-        "204":
+                $ref: '#/components/schemas/DeleteIconSetResponse'
+        '204':
           description: Iconset deleted successfully
-        "400":
+        '400':
           description: Bad request
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProblemDetailResponse"
+                $ref: '#/components/schemas/ProblemDetailResponse'
 components:
   securitySchemes:
     oauth2:
@@ -250,7 +279,7 @@ components:
         iconSets:
           type: array
           items:
-            $ref: "#/components/schemas/IconSet"
+            $ref: '#/components/schemas/IconSet'
     IconSet:
       type: object
       required:
@@ -295,7 +324,7 @@ components:
         errorCode:
           type: string
         resource:
-          $ref: "#/components/schemas/IconSet"
+          $ref: '#/components/schemas/IconSet'
     IconCriteria:
       type: object
       properties:
@@ -331,7 +360,7 @@ components:
         icons:
           type: array
           items:
-            $ref: "#/components/schemas/Icon"
+            $ref: '#/components/schemas/Icon'
     Icon:
       type: object
       properties:
@@ -369,11 +398,11 @@ components:
         params:
           type: array
           items:
-            $ref: "#/components/schemas/ProblemDetailParam"
+            $ref: '#/components/schemas/ProblemDetailParam'
         invalidParams:
           type: array
           items:
-            $ref: "#/components/schemas/ProblemDetailInvalidParam"
+            $ref: '#/components/schemas/ProblemDetailInvalidParam'
     ProblemDetailParam:
       type: object
       properties:

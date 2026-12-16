@@ -72,6 +72,18 @@ public class IconRestController implements IconsInternalApi {
     }
 
     @Override
+    public Response reloadIconSet(String refId) {
+        try {
+            return iconService.reloadIconSet(refId)
+                    .map(iconSet -> Response.ok(iconMapper.map(iconSet)).build())
+                    .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+        } catch (IOException e) {
+            log.error("Error reloading icon set for refId {}: {}", refId, e.getMessage());
+            return Response.status(Response.Status.BAD_REQUEST).build();
+        }
+    }
+
+    @Override
     public Response deleteIconSetByRefIdAndPrefix(String refId, String prefix) {
         var remaining = iconService.deleteIconSetByRefIdAndPrefix(refId, prefix);
         if (remaining.isEmpty()) {
@@ -93,7 +105,8 @@ public class IconRestController implements IconsInternalApi {
     @Override
     public Response findIconsByCriteria(String refId, IconCriteriaDTO iconCriteriaDTO) {
         var icons = iconDAO
-                .findIconsByRefIdPrefixAndNames(refId, iconCriteriaDTO.getPrefix(), new HashSet<>(iconCriteriaDTO.getNames()),
+                .findIconsByRefIdPrefixAndNames(refId, iconCriteriaDTO.getPrefix(),
+                        new HashSet<>(iconCriteriaDTO.getNames()),
                         iconCriteriaDTO.getLocked())
                 .toList();
         icons = iconService.resolveAliases(icons);

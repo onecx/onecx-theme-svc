@@ -127,6 +127,52 @@ public class IconService {
     @Transactional(Transactional.TxType.REQUIRED)
     public IconSet importIconSet(String refId, String url) throws IOException {
         var iconSetData = download(url, refId);
+        readPrefix(iconSetData, url);
+        var alreadyImported = iconSetDAO.findByRefId(refId).stream()
+                .anyMatch(iconSet -> iconSet.getSourceUrl() != null);
+        if (alreadyImported) {
+            throw new ConstraintException(
+                    "The iconsets of '" + refId + "' are already imported from a source url",
+                    ErrorKeys.SOURCE_URL_ALREADY_SET, null);
+        }
+        var iconSet = createIcons(iconSetData, refId);
+        iconSet.setSourceUrl(url);
+        return iconSetDAO.update(iconSet);
+    }
+
+    /**
+     * Reloads the iconset of the refId which was imported from a url: downloads the
+     * data, deletes the icons which are not
+     * locked, creates the icons which do not exist anymore and updates the iconset.
+     * Nothing is changed if the download or
+     * the parsing fails.
+     *
+     * @return the reloaded iconset or empty if the refId has no iconset
+     */
+    @Transactional(Transactional.TxType.REQUIRED)
+    public Optional<IconSet> reloadIconSet(String refId) throws IOException {
+        var iconSets = iconSetDAO.findByRefId(refId);
+        if (iconSets.isEmpty()) {
+            return Optional.empty();
+        }
+        var iconSet = iconSets.stream().filter(set -> set.getSourceUrl() != null).findFirst()
+                .orElseThrow(() -> new ConstraintException(
+                        "The iconsets of '" + refId + "' have no source url", ErrorKeys.SOURCE_URL_MISSING, null));
+        var url = iconSet.getSourceUrl();
+        var iconSetData = download(url, refId);
+        var prefix = readPrefix(iconSetData, url);
+        if (!prefix.equals(iconSet.getPrefix())) {
+            throw new ConstraintException(
+                    "The iconset data of '" + url + "' has the prefix '" + prefix + "' instead of '"
+                            + iconSet.getPrefix() + "'",
+                    ErrorKeys.ICONSET_PREFIX_MISMATCH, null);
+        }
+        iconDAO.deleteQueryByRefIdAndPrefix(refId, prefix);
+        // only the locked icons exist now, so createIcons does not recreate them
+        return Optional.of(createIcons(iconSetData, refId));
+    }
+
+    private static String readPrefix(byte[] iconSetData, String url) {
         JsonNode prefixNode;
         try {
             prefixNode = new ObjectMapper().readTree(iconSetData).get("prefix");
@@ -138,16 +184,7 @@ public class IconService {
             throw new ConstraintException("The iconset data of '" + url + "' contains no prefix",
                     ErrorKeys.ICONSET_MISSING_PREFIX, null);
         }
-        var alreadyImported = iconSetDAO.findByRefId(refId).stream()
-                .anyMatch(iconSet -> iconSet.getSourceUrl() != null);
-        if (alreadyImported) {
-            throw new ConstraintException(
-                    "The iconsets of '" + refId + "' are already imported from a source url",
-                    ErrorKeys.SOURCE_URL_ALREADY_SET, null);
-        }
-        var iconSet = createIcons(iconSetData, refId);
-        iconSet.setSourceUrl(url);
-        return iconSetDAO.update(iconSet);
+        return prefixNode.asText();
     }
 
     /**
@@ -293,7 +330,9 @@ public class IconService {
         ICONSET_MISSING_PREFIX,
         ICONSET_INVALID_DATA,
         ICONSET_DOWNLOAD_FAILED,
-        SOURCE_URL_ALREADY_SET
+        SOURCE_URL_ALREADY_SET,
+        SOURCE_URL_MISSING,
+        ICONSET_PREFIX_MISMATCH
     }
 
 }
