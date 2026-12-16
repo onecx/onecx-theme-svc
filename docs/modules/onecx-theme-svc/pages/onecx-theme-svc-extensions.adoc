@@ -116,6 +116,18 @@ h| Version
 | 
 | 3.40.1.2
 
+| quarkus-rest-client
+
+| https://quarkus.io/guides/rest-client[Link]
+| https://github.com/quarkusio/quarkusio.github.io/blob/develop/_generated-doc/latest/config/quarkus-rest-client.adoc[Link]
+| 3.40.1.2
+
+| quarkus-rest-client-jackson
+
+| https://quarkus.io/guides/rest-client[Link]
+| 
+| 3.40.1.2
+
 | quarkus-jdbc-postgresql
 
 | https://quarkus.io/guides/datasource[Link]

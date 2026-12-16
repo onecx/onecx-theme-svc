@@ -2,10 +2,6 @@ package org.tkit.onecx.theme.domain.services;
 
 import java.io.IOException;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +12,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.tkit.onecx.theme.domain.daos.IconDAO;
 import org.tkit.onecx.theme.domain.daos.IconSetDAO;
 import org.tkit.onecx.theme.domain.models.Icon;
@@ -36,6 +33,10 @@ public class IconService {
 
     @Inject
     IconSetDAO iconSetDAO;
+
+    @Inject
+    @RestClient
+    IconSetDownloader iconSetDownloader;
 
     /**
      * Creates or refreshes the iconset with the prefix of the uploaded data and
@@ -155,18 +156,12 @@ public class IconService {
      * {@link ConstraintException} with the error key
      * {@link ErrorKeys#ICONSET_DOWNLOAD_FAILED}.
      */
-    private static byte[] download(String url, String refId) {
-        try {
-            var response = HttpClientHolder.INSTANCE.send(
-                    HttpRequest.newBuilder(URI.create(url)).GET().build(),
-                    HttpResponse.BodyHandlers.ofByteArray());
-            if (response.statusCode() != 200) {
-                throw new IOException("The url '" + url + "' returned the status " + response.statusCode());
+    private byte[] download(String url, String refId) {
+        try (var response = iconSetDownloader.download(URI.create(url))) {
+            if (response.getStatus() != 200) {
+                throw new IOException("The url '" + url + "' returned the status " + response.getStatus());
             }
-            return response.body();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw downloadFailed(url, e);
+            return response.readEntity(byte[].class);
         } catch (IOException | RuntimeException e) {
             throw downloadFailed(url, e);
         }
@@ -176,12 +171,6 @@ public class IconService {
         log.error("Error downloading the iconset from '{}': {}", url, cause.getMessage());
         return new ConstraintException("The iconset could not be downloaded from '" + url + "'",
                 ErrorKeys.ICONSET_DOWNLOAD_FAILED, cause);
-    }
-
-    private static class HttpClientHolder {
-        static final HttpClient INSTANCE = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(10))
-                .build();
     }
 
     /** Returns the number of the node if it contains a number, otherwise null. */
