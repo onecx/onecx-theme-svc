@@ -38,7 +38,8 @@ public class IconService {
     IconSetDAO iconSetDAO;
 
     /**
-     * Creates or refreshes the iconset with the prefix of the uploaded data and creates the icons which do not exist yet
+     * Creates or refreshes the iconset with the prefix of the uploaded data and
+     * creates the icons which do not exist yet
      * for that prefix. Existing icons (e.g. locked ones) are not changed.
      *
      * @return the created or refreshed iconset
@@ -70,7 +71,8 @@ public class IconService {
         iconSet.setWidth(numberOrNull(jsonData.path("width")));
         iconSet.setHeight(numberOrNull(jsonData.path("height")));
         iconSet.setInfo(info != null && info.isObject() ? info.toString() : null);
-        // only set when the upload succeeds, so an invalid payload leaves importDate untouched
+        // only set when the upload succeeds, so an invalid payload leaves importDate
+        // untouched
         var importDate = LocalDateTime.now();
 
         var existingNames = iconDAO.findIconNamesByRefIdAndPrefix(refId, prefix);
@@ -115,7 +117,8 @@ public class IconService {
     }
 
     /**
-     * Downloads the iconset from the given url and creates or refreshes it like an upload does. The iconset is only
+     * Downloads the iconset from the given url and creates or refreshes it like an
+     * upload does. The iconset is only
      * imported if no iconset of the refId was imported from a url before.
      *
      * @return the created or refreshed iconset with its source url set
@@ -134,7 +137,8 @@ public class IconService {
             throw new ConstraintException("The iconset data of '" + url + "' contains no prefix",
                     ErrorKeys.ICONSET_MISSING_PREFIX, null);
         }
-        var alreadyImported = iconSetDAO.findByRefId(refId).stream().anyMatch(iconSet -> iconSet.getSourceUrl() != null);
+        var alreadyImported = iconSetDAO.findByRefId(refId).stream()
+                .anyMatch(iconSet -> iconSet.getSourceUrl() != null);
         if (alreadyImported) {
             throw new ConstraintException(
                     "The iconsets of '" + refId + "' are already imported from a source url",
@@ -146,12 +150,15 @@ public class IconService {
     }
 
     /**
-     * Downloads the resource of the given url, a non-2xx response or an error causes a
-     * {@link ConstraintException} with the error key {@link ErrorKeys#ICONSET_DOWNLOAD_FAILED}.
+     * Downloads the resource of the given url, a non-2xx response or an error
+     * causes a
+     * {@link ConstraintException} with the error key
+     * {@link ErrorKeys#ICONSET_DOWNLOAD_FAILED}.
      */
     private static byte[] download(String url, String refId) {
         try {
-            var response = HTTP_CLIENT.send(HttpRequest.newBuilder(URI.create(url)).GET().build(),
+            var response = HttpClientHolder.INSTANCE.send(
+                    HttpRequest.newBuilder(URI.create(url)).GET().build(),
                     HttpResponse.BodyHandlers.ofByteArray());
             if (response.statusCode() != 200) {
                 throw new IOException("The url '" + url + "' returned the status " + response.statusCode());
@@ -171,16 +178,21 @@ public class IconService {
                 ErrorKeys.ICONSET_DOWNLOAD_FAILED, cause);
     }
 
-    private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(10))
-            .build();
+    private static class HttpClientHolder {
+        static final HttpClient INSTANCE = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(10))
+                .build();
+    }
 
     /** Returns the number of the node if it contains a number, otherwise null. */
     private static Double numberOrNull(JsonNode node) {
         return node.isNumber() ? node.asDouble() : null;
     }
 
-    /** Width and height of the icon data, if missing the ones of the iconset are used. */
+    /**
+     * Width and height of the icon data, if missing the ones of the iconset are
+     * used.
+     */
     private static void setSize(Icon icon, JsonNode node, Double defaultWidth, Double defaultHeight) {
         var width = numberOrNull(node.path("width"));
         var height = numberOrNull(node.path("height"));
@@ -230,7 +242,8 @@ public class IconService {
     }
 
     /**
-     * Deletes the icons of the iconset except the locked ones. The iconset is deleted only if no icon remains, otherwise its
+     * Deletes the icons of the iconset except the locked ones. The iconset is
+     * deleted only if no icon remains, otherwise its
      * icon count is updated.
      *
      * @return the remaining iconset or empty if it was deleted
@@ -238,7 +251,8 @@ public class IconService {
     @Transactional(Transactional.TxType.REQUIRED)
     public Optional<IconSet> deleteIconSetByRefIdAndPrefix(String refId, String prefix) {
         var iconSet = iconSetDAO.findByPrefixAndRefId(prefix, refId);
-        // the icons only weakly reference the iconset by prefix, so they are not removed by the database
+        // the icons only weakly reference the iconset by prefix, so they are not
+        // removed by the database
         iconDAO.deleteQueryByRefIdAndPrefix(refId, prefix);
         var remaining = iconDAO.countByRefIdAndPrefix(refId, prefix);
         if (remaining == 0) {
@@ -249,7 +263,10 @@ public class IconService {
         return Optional.of(iconSetDAO.update(iconSet));
     }
 
-    /** Updates the icon and the icon count of the iconsets, if the prefix of the icon is changed. */
+    /**
+     * Updates the icon and the icon count of the iconsets, if the prefix of the
+     * icon is changed.
+     */
     @Transactional(Transactional.TxType.REQUIRED)
     public void updateIcon(Icon icon, String previousPrefix) {
         iconDAO.update(icon);
@@ -266,7 +283,10 @@ public class IconService {
         updateIconCount(icon.getRefId(), icon.getPrefix());
     }
 
-    /** Sets the icon count of the iconset to the number of its icons, nothing happens if the iconset does not exist. */
+    /**
+     * Sets the icon count of the iconset to the number of its icons, nothing
+     * happens if the iconset does not exist.
+     */
     @Transactional(Transactional.TxType.REQUIRED)
     public void updateIconCount(String refId, String prefix) {
         if (prefix == null) {
