@@ -41,4 +41,8 @@ public class IconSet extends TraceableEntity {
 
     @Column(name = "ICON_COUNT")
     private Integer iconCount;
+
+    @Convert(converter = Utf8BytesConverter.class)
+    @Column(name = "INFO", columnDefinition = "BYTEA")
+    private String info;
 }

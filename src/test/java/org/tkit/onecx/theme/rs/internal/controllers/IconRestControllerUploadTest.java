@@ -11,6 +11,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import org.junit.jupiter.api.Test;
@@ -29,20 +30,23 @@ import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusTest;
 
 /**
- * Upload of an iconset: creates or refreshes the iconset and creates the icons which do not exist yet. Every test uses its
+ * Upload of an iconset: creates or refreshes the iconset and creates the icons
+ * which do not exist yet. Every test uses its
  * own refId, because the created icons are not removed between the tests.
  */
 @QuarkusTest
 @TestHTTPEndpoint(IconRestController.class)
 @WithDBData(value = "data/testdata-internal.xml", deleteBeforeInsert = true, rinseAndRepeat = true)
-@GenerateKeycloakClient(clientName = "testClient", scopes = { "ocx-th:all", "ocx-th:read", "ocx-th:write", "ocx-th:delete" })
+@GenerateKeycloakClient(clientName = "testClient", scopes = { "ocx-th:all", "ocx-th:read", "ocx-th:write",
+        "ocx-th:delete" })
 class IconRestControllerUploadTest extends AbstractTest {
 
     private static final File FILE = new File(
             Objects.requireNonNull(IconRestControllerUploadTest.class.getResource("/iconsets/mdi-test-iconset.json"))
                     .getFile());
 
-    // same prefix as the file, other info and one additional icon, ab-testing exists already
+    // same prefix as the file, other info and one additional icon, ab-testing
+    // exists already
     private static final String CHANGED = """
             {"prefix":"mdi","width":448,"height":512,"info":{"name":"Changed","version":"9.9.9","total":4},
              "icons":{"home":{"body":"<g/>"},"ab-testing":{"body":"<changed/>"}}}""";
@@ -89,12 +93,31 @@ class IconRestControllerUploadTest extends AbstractTest {
         upload(refId, file());
 
         assertThat(iconSets(refId)).hasSize(1);
-        // the count is the number of icons (3 icons + 2 aliases), not the total of the uploaded data
+        // the count is the number of icons (3 icons + 2 aliases), not the total of the
+        // uploaded data
         assertThat(iconSets(refId).get(0).getIconCount()).isEqualTo(5);
         // the file contains no width and height
         assertThat(iconSets(refId).get(0).getWidth()).isNull();
         assertThat(iconSets(refId).get(0).getHeight()).isNull();
         assertThat(icons(refId)).hasSize(5);
+    }
+
+    @Test
+    void uploadStoresInfoOfIconSet_Test() {
+        var refId = "uploadInfoTheme";
+        upload(refId, file());
+
+        var info = asMap(iconSets(refId).get(0).getInfo());
+        assertThat(info).containsEntry("name", "Material Design Icons").containsEntry("version", "7.4.47");
+        assertThat(asMap(info.get("author"))).containsEntry("name", "Pictogrammers");
+    }
+
+    @Test
+    void uploadWithoutInfo_Test() {
+        var refId = "uploadNoInfoTheme";
+        upload(refId, "{\"prefix\":\"noinfo\",\"icons\":{\"a\":{\"body\":\"<g/>\"}}}".getBytes(StandardCharsets.UTF_8));
+
+        assertThat(iconSets(refId).get(0).getInfo()).isNull();
     }
 
     @Test
@@ -107,6 +130,9 @@ class IconRestControllerUploadTest extends AbstractTest {
         assertThat(iconSets).hasSize(1);
         assertThat(iconSets.get(0).getName()).isEqualTo("Changed");
         assertThat(iconSets.get(0).getVersion()).isEqualTo("9.9.9");
+        // the info is replaced by the one of the uploaded data
+        assertThat(asMap(iconSets.get(0).getInfo())).containsEntry("name", "Changed").containsEntry("total", 4)
+                .doesNotContainKey("author");
         // width and height are taken from the top level of the uploaded data
         assertThat(iconSets.get(0).getWidth()).isEqualByComparingTo("448");
         assertThat(iconSets.get(0).getHeight()).isEqualByComparingTo("512");
@@ -148,12 +174,14 @@ class IconRestControllerUploadTest extends AbstractTest {
                 .delete("/iconsets/{refId}/{prefix}")
                 .then()
                 .statusCode(OK.getStatusCode());
-        // the locked icon is kept, so is the iconset with the number of the remaining icons
+        // the locked icon is kept, so is the iconset with the number of the remaining
+        // icons
         assertThat(iconSets(refId)).hasSize(1);
         assertThat(iconSets(refId).get(0).getIconCount()).isEqualTo(1);
         assertThat(icons(refId)).hasSize(1);
 
-        // the locked icon exists already: the iconset is refreshed and the other icons are created
+        // the locked icon exists already: the iconset is refreshed and the other icons
+        // are created
         upload(refId, file());
 
         assertThat(iconSets(refId)).hasSize(1);
@@ -204,6 +232,11 @@ class IconRestControllerUploadTest extends AbstractTest {
                 .post("/iconsets/{refId}")
                 .then()
                 .statusCode(CREATED.getStatusCode());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> asMap(Object value) {
+        return (Map<String, Object>) value;
     }
 
     private static byte[] file() {
