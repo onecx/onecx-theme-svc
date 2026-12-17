@@ -84,6 +84,52 @@ class IconRestControllerReloadTest extends AbstractTest {
     }
 
     @Test
+    void reloadIconSet_sameVersionSameNames_keepsIcons_Test() {
+        var refId = "reloadSameVersionTheme";
+        stub("{\"prefix\":\"mdi\",\"info\":{\"name\":\"Same\",\"version\":\"1\"},"
+                + "\"icons\":{\"abacus\":{\"body\":\"v1\"},\"ab-testing\":{\"body\":\"v1\"}}}");
+        importIconSet(refId);
+        var update = new UpdateIconDTO();
+        update.setLocked(true);
+        var abacus = icon(refId, "mdi:abacus");
+        given().auth().oauth2(getKeycloakClientToken("testClient"))
+                .pathParam("refId", refId).pathParam("id", abacus.getId())
+                .when().body(update).contentType(APPLICATION_JSON)
+                .put("/icons/{refId}/{id}")
+                .then().statusCode(NO_CONTENT.getStatusCode());
+
+        // the same version with the same non-locked names is downloaded again
+        stub("{\"prefix\":\"mdi\",\"info\":{\"name\":\"Same\",\"version\":\"1\"},"
+                + "\"icons\":{\"abacus\":{\"body\":\"v1\"},\"ab-testing\":{\"body\":\"v1\"}}}");
+        var iconSet = reload(refId).statusCode(OK.getStatusCode()).extract().as(IconSetDTO.class);
+
+        assertThat(iconSet.getVersion()).isEqualTo("1");
+        // the icons of the unchanged version are kept, including the locked one
+        var icons = icons(refId);
+        assertThat(icons).extracting(IconDTO::getName).containsExactlyInAnyOrder("mdi:abacus", "mdi:ab-testing");
+        assertThat(icon(refId, "mdi:abacus").getBody()).isEqualTo("v1");
+    }
+
+    @Test
+    void reloadIconSet_sameVersionOtherNames_recreatesIcons_Test() {
+        var refId = "reloadSameVersionRenamedTheme";
+        stub("{\"prefix\":\"mdi\",\"info\":{\"name\":\"Same\",\"version\":\"1\"},"
+                + "\"icons\":{\"abacus\":{\"body\":\"v1\"}}}");
+        importIconSet(refId);
+
+        // the same version but with another icon name
+        stub("{\"prefix\":\"mdi\",\"info\":{\"name\":\"Same\",\"version\":\"1\"},"
+                + "\"icons\":{\"alpha\":{\"body\":\"v1\"}}}");
+        var iconSet = reload(refId).statusCode(OK.getStatusCode()).extract().as(IconSetDTO.class);
+
+        assertThat(iconSet.getVersion()).isEqualTo("1");
+        // the icons are recreated although the version did not change
+        var icons = icons(refId);
+        assertThat(icons).extracting(IconDTO::getName).containsExactly("mdi:alpha");
+        assertThat(icon(refId, "mdi:alpha").getBody()).isEqualTo("v1");
+    }
+
+    @Test
     void reloadIconSet_withoutSourceUrl_Test() {
         var refId = "reloadNoSourceTheme";
         given().auth().oauth2(getKeycloakClientToken("testClient"))

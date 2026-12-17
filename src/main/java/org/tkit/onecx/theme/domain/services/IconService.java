@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -142,10 +143,14 @@ public class IconService {
 
     /**
      * Reloads the iconset of the refId which was imported from a url: downloads the
-     * data, deletes the icons which are not
-     * locked, creates the icons which do not exist anymore and updates the iconset.
-     * Nothing is changed if the download or
-     * the parsing fails.
+     * data, creates the icons which
+     * do not exist yet, deletes the icons which are neither locked nor part of the
+     * downloaded data and updates the
+     * iconset. If the downloaded iconset has the same version as the stored one and
+     * contains exactly the names
+     * of the non-locked icons, the icons are kept and only the iconset is updated.
+     * Nothing is changed if the download
+     * or the parsing fails.
      *
      * @return the reloaded iconset or empty if the refId has no iconset
      */
@@ -167,9 +172,38 @@ public class IconService {
                             + iconSet.getPrefix() + "'",
                     ErrorKeys.ICONSET_PREFIX_MISMATCH, null);
         }
+        var jsonData = new ObjectMapper().readTree(iconSetData);
+        var info = jsonData.get("info");
+        var version = info != null ? info.path("version").asText(null) : null;
+        if (Objects.equals(version, iconSet.getVersion()) && hasSameIconNames(jsonData, prefix, iconSet.getRefId())) {
+            log.info("Iconset '{}' of '{}' is unchanged in version '{}', only the iconset is refreshed", prefix,
+                    refId, version);
+            iconSet.setImportDate(LocalDateTime.now());
+            return Optional.of(iconSetDAO.update(iconSet));
+        }
         iconDAO.deleteQueryByRefIdAndPrefix(refId, prefix);
         // only the locked icons exist now, so createIcons does not recreate them
         return Optional.of(createIcons(iconSetData, refId));
+    }
+
+    /**
+     * Returns whether the icon data contains exactly the names of the non-locked
+     * icons of the iconset. The
+     * names are compared to detect a changed icon set of an unchanged version,
+     * changed contents of unchanged
+     * names are not detected.
+     */
+    private boolean hasSameIconNames(JsonNode jsonData, String prefix, String refId) {
+        var uploadedNames = new HashSet<String>();
+        var icons = jsonData.get("icons");
+        if (icons != null) {
+            icons.fieldNames().forEachRemaining(iconName -> uploadedNames.add(prefix + ":" + iconName));
+        }
+        var aliases = jsonData.get("aliases");
+        if (aliases != null) {
+            aliases.fieldNames().forEachRemaining(alias -> uploadedNames.add(prefix + ":" + alias));
+        }
+        return iconDAO.findIconNamesByRefIdAndPrefixAndNotLocked(refId, prefix).equals(uploadedNames);
     }
 
     private static String readPrefix(byte[] iconSetData, String url) {

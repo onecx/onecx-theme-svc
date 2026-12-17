@@ -105,6 +105,24 @@ public class IconDAO extends AbstractDAO<Icon> {
         }
     }
 
+    /**
+     * Returns the names of the icons of the iconset which are not locked.
+     */
+    @Transactional(Transactional.TxType.SUPPORTS)
+    public Set<String> findIconNamesByRefIdAndPrefixAndNotLocked(String refId, String prefix) {
+        try {
+            var cb = this.getEntityManager().getCriteriaBuilder();
+            var cq = cb.createQuery(String.class);
+            var root = cq.from(Icon.class);
+            cq.select(root.get(Icon_.name))
+                    .where(cb.and(cb.equal(root.get(Icon_.REF_ID), refId), cb.equal(root.get(Icon_.PREFIX), prefix),
+                            cb.isFalse(root.get(Icon_.locked))));
+            return new HashSet<>(this.getEntityManager().createQuery(cq).getResultList());
+        } catch (Exception ex) {
+            throw new DAOException(IconDAO.ErrorKeys.ERROR_FIND_ICON_NAMES_BY_REF_ID_AND_PREFIX, ex);
+        }
+    }
+
     @Transactional(value = Transactional.TxType.REQUIRED, rollbackOn = DAOException.class)
     public void deleteQueryByRefIdAndPrefix(String refId, String prefix) throws DAOException {
         try {
