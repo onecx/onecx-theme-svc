@@ -32,7 +32,8 @@ public class IconService {
     IconSetDAO iconSetDAO;
 
     /**
-     * Creates or refreshes the iconset with the prefix of the uploaded data and creates the icons which do not exist yet
+     * Creates or refreshes the iconset with the prefix of the uploaded data and
+     * creates the icons which do not exist yet
      * for that prefix. Existing icons (e.g. locked ones) are not changed.
      */
     @Transactional(Transactional.TxType.REQUIRED)
@@ -61,6 +62,7 @@ public class IconService {
         iconSet.setVersion(info.path("version").asText());
         iconSet.setWidth(numberOrNull(jsonData.path("width")));
         iconSet.setHeight(numberOrNull(jsonData.path("height")));
+        iconSet.setInfo(info.isObject() ? info.toString() : null);
 
         var existingNames = iconDAO.findIconNamesByRefIdAndPrefix(refId, prefix);
         var version = iconSet.getVersion();
@@ -106,7 +108,10 @@ public class IconService {
         return node.isNumber() ? node.asDouble() : null;
     }
 
-    /** Width and height of the icon data, if missing the ones of the iconset are used. */
+    /**
+     * Width and height of the icon data, if missing the ones of the iconset are
+     * used.
+     */
     private static void setSize(Icon icon, JsonNode node, Double defaultWidth, Double defaultHeight) {
         var width = numberOrNull(node.path("width"));
         var height = numberOrNull(node.path("height"));
@@ -156,7 +161,8 @@ public class IconService {
     }
 
     /**
-     * Deletes the icons of the iconset except the locked ones. The iconset is deleted only if no icon remains, otherwise its
+     * Deletes the icons of the iconset except the locked ones. The iconset is
+     * deleted only if no icon remains, otherwise its
      * icon count is updated.
      *
      * @return the remaining iconset or empty if it was deleted
@@ -164,7 +170,8 @@ public class IconService {
     @Transactional(Transactional.TxType.REQUIRED)
     public Optional<IconSet> deleteIconSetByRefIdAndPrefix(String refId, String prefix) {
         var iconSet = iconSetDAO.findByPrefixAndRefId(prefix, refId);
-        // the icons only weakly reference the iconset by prefix, so they are not removed by the database
+        // the icons only weakly reference the iconset by prefix, so they are not
+        // removed by the database
         iconDAO.deleteQueryByRefIdAndPrefix(refId, prefix);
         var remaining = iconDAO.countByRefIdAndPrefix(refId, prefix);
         if (remaining == 0) {
@@ -175,7 +182,10 @@ public class IconService {
         return Optional.of(iconSetDAO.update(iconSet));
     }
 
-    /** Updates the icon and the icon count of the iconsets, if the prefix of the icon is changed. */
+    /**
+     * Updates the icon and the icon count of the iconsets, if the prefix of the
+     * icon is changed.
+     */
     @Transactional(Transactional.TxType.REQUIRED)
     public void updateIcon(Icon icon, String previousPrefix) {
         iconDAO.update(icon);
@@ -192,7 +202,10 @@ public class IconService {
         updateIconCount(icon.getRefId(), icon.getPrefix());
     }
 
-    /** Sets the icon count of the iconset to the number of its icons, nothing happens if the iconset does not exist. */
+    /**
+     * Sets the icon count of the iconset to the number of its icons, nothing
+     * happens if the iconset does not exist.
+     */
     @Transactional(Transactional.TxType.REQUIRED)
     public void updateIconCount(String refId, String prefix) {
         if (prefix == null) {

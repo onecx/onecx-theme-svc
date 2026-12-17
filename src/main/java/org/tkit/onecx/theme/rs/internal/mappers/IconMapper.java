@@ -6,10 +6,14 @@ import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
+import org.mapstruct.Named;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.tkit.onecx.theme.domain.models.Icon;
 import org.tkit.onecx.theme.domain.models.IconSet;
 import org.tkit.quarkus.rs.mappers.OffsetDateTimeMapper;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import gen.org.tkit.onecx.theme.rs.icon.internal.model.GetIconSetsResponseDTO;
 import gen.org.tkit.onecx.theme.rs.icon.internal.model.IconDTO;
@@ -28,7 +32,20 @@ public interface IconMapper {
         return response;
     }
 
+    @Mapping(target = "info", qualifiedByName = "infoToObject")
     IconSetDTO map(IconSet iconSet);
+
+    @Named("infoToObject")
+    default Object infoToObject(String info) {
+        if (info == null) {
+            return null;
+        }
+        try {
+            return new ObjectMapper().readValue(info, Object.class);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("The stored iconset info is not valid JSON", e);
+        }
+    }
 
     @BeanMapping(ignoreByDefault = true, nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "modificationCount")

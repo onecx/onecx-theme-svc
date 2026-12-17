@@ -1,0 +1,22 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+        objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS">
+
+    <changeSet author="dev (generated)" id="1765324800000-1">
+        <addColumn tableName="icon_set">
+            <column name="info" type="BYTEA"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="dev (generated)" id="1765324800000-2">
+        <comment>Replace multiple whitespaces in theme name (ref_id) with a single underscore</comment>
+        <sql>
+            UPDATE image
+            SET    ref_id = REGEXP_REPLACE(TRIM(ref_id), '\s+', '_', 'g')
+            WHERE  ref_id ~ '\s';
+        </sql>
+    </changeSet>
+</databaseChangeLog>
